@@ -201,6 +201,7 @@ def main():
     total_true = total_det = total_matched = 0
     slot_ok = slots_tot = word_ok = words_tot = 0
     img_prec = img_rec = 0.0
+    per_word = {}   # word -> [ok, total] over matched arcs
 
     for r in val:
         img = Image.open(os.path.join(BASE_DIR, "Dataset", r["image"])).convert("L").resize((SIZE, SIZE))
@@ -230,9 +231,13 @@ def main():
                 slots_tot += 4
                 slot_ok += int((pred_code == true_code).sum())
                 words_tot += 1
+                wname = concepts[ti]["root_word"]
+                wstat = per_word.setdefault(wname, [0, 0])
+                wstat[1] += 1
                 if (pred_code == true_code).all():
                     word_ok += 1
                     hit += 1
+                    wstat[0] += 1
             img_prec += hit / max(1, len(centers))
             img_rec += hit / max(1, len(concepts))
 
@@ -246,6 +251,8 @@ def main():
         "full_word_accuracy_on_detected": round(word_ok / max(1, words_tot), 3),
         "image_word_precision": round(img_prec / n, 3),
         "image_word_recall": round(img_rec / n, 3),
+        "per_word_full_word_accuracy": {w: round(ok / tot, 3)
+                                        for w, (ok, tot) in sorted(per_word.items())},
     }
     print(json.dumps(res, indent=2))
     with open(REPORT, "w", encoding="utf-8") as f:

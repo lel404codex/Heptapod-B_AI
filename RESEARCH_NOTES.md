@@ -552,6 +552,23 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
   `measurements_from_readback(..., words=...)` adds a `WORD READER` line and
   `llm_decode` returns+grounds a `words` field (echoed in the UI panel).
 
+### Done — P2d: slot CNN retrained on exact centres (v2.1)
+- `slot_probe.py --epochs 60 --max-images 5000` with the corrected
+  `glyph_centers`: **oracle-lane per-slot 100.0% / full-word 100.0%** (loss
+  ~0 by epoch 10; the marks are deterministic once the strip is truly centred).
+- `per_arc_reader.py` on 300 val images (no oracle geometry): **per-slot 99.4%,
+  full-word 98.5%, image word precision 0.978 / recall 0.972** (arc-count 97.0%,
+  matched 99.0%). Remaining errors are almost entirely the 9 unmatched arcs
+  where a mark was not drawn/thresholded (only 2 slots visible) or rule ink
+  overlap; slot classification is near-perfect.
+- Ablation controls (`ablation_controls.py`, v2.1): baseline 96.3% count /
+  99.1% matched / 99.7% slot / 98.7% word; word-ablated 0.0% everywhere;
+  code-swap follows NEW codes 100% / 100% vs OLD codes 35.8% / 0.0%.
+- Note: GPU training with another job running (SigLIP + slot CNN concurrently)
+  made SigLIP OOM at epoch-3 eval on DirectML; eval batch default lowered to 16
+  for headroom. Re-run SigLIP training on the full 5k corpus after slot CNN
+  finished.
+
 ### Done — web box: per-arc word reader wired (`model_runtime.words_decode`)
 - `words_decode(pil)` = lane-cluster glyph detection + slot CNN (TTA over ±1-bin
   shifts) → words with confidence; exposed in `/api/job` (translate, generic

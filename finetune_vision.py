@@ -86,7 +86,7 @@ def micro_macro(pred, Y):
 
 
 @torch.no_grad()
-def evaluate(model, head, X, Y, dev, batch=32):
+def evaluate(model, head, X, Y, dev, batch=16):
     model.eval(); head.eval()
     preds = []
     for i in range(0, len(X), batch):
