@@ -30,7 +30,7 @@ python web_server.py 8765          # → http://127.0.0.1:8765
   feature points + polar-IoU library ranking + **LLM DECODER** panel
   (`qwen3.5:9b` reads the logogram together with the calibrated measurements:
   phrase, rules, literal description, confidence) + MODEL READBACK from the
-  fine-tuned CLIP encoder + **WORD READER** panel (per-arc slot CNN reads the
+  fine-tuned SigLIP encoder + **WORD READER** panel (per-arc slot CNN reads the
   synthetic word glyphs of generic renders; hidden for library images).
   The LLM decoder also appears after each Translate as a readback of the rendered logogram.
 - Known canonical phrases render through their extracted polar template
@@ -95,8 +95,8 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
 | `heptapod_renderer.py` | Polar ink renderer (brush stamps, codex rules 1–25, arrival ink texture, canonical template replay) |
 | `web_server.py` | Stdlib HTTP server: translation jobs (auto/t5/llm engines), reverse analysis, gallery, model readback |
 | `web/index.html` | Single-file frontend (glass board, sectors, mesh, Library, engine toggle, model-readback panel) |
-| `model_runtime.py` | Server bridge to the trained models: local t5 compiler (domain-gated), fine-tuned CLIP readback, kNN index, **LLM decoder** (`qwen3.5:9b` via Ollama, grounded with calibrated measurements) |
-| `calibrate_thresholds.py` | Per-rule threshold calibration on the val split → `vision_thresholds.json` (val F1 0.973) |
+| `model_runtime.py` | Server bridge to the trained models: local t5 compiler (domain-gated), fine-tuned SigLIP readback, kNN index, **LLM decoder** (`qwen3.5:9b` via Ollama, grounded with calibrated measurements + word reader) |
+| `calibrate_thresholds.py` | Per-rule threshold calibration on the 5k-corpus val split → `vision_thresholds.json` (P 0.971 / R 0.991 / F1 0.981, macro 0.987) |
 | `codex_360.json` | 25 continuous-polar grammar rules (from 22 canonicals) |
 | `canonicals_360.json` | 22 verified canonical polar templates |
 | `reference_360.json` | 16 reference-style templates (unverified grammar) |
@@ -113,7 +113,7 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
 | `GLYPH_LEXICON_RESEARCH.md` | Literature scan for synthetic glyph lexicons (41 sources) + actionable recommendations |
 | `vision_probe.py` | Phase 4 baseline: CLIP encoder + canonical nearest-neighbour + rule linear probe |
 | `vision_decoder.py` | Phase 4: kNN / MLP rule heads + GRU image→blueprint decoder on CLIP embeddings (`--encoder finetuned`) |
-| `finetune_vision.py` | Phase 4: fine-tune CLIP vision tower (all 12 blocks → val F1 0.917) + rule head on the RX 7900 XT (DirectML) |
+| `finetune_vision.py` | Phase 4: fine-tune SigLIP encoder (4 blocks) + rule head on the RX 7900 XT (DirectML); 5k corpus → val F1 0.969 (macro 0.979), calibrated 0.981 |
 | `decoder_transformer.py` | Phase 4: transformer decoder (cross-attention over CLIP patch tokens) for image→blueprint tokens |
 | `finetune_decoder.py` | Phase 4: joint end-to-end fine-tune (CLIP vision tower + transformer decoder) on the RX 7900 XT |
 | `device_utils.py` | DirectML device selection (RX 7900 XT) + T5 mask-builder patch |
@@ -169,10 +169,13 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
   / full-word 98.5% end-to-end (no oracle), oracle-lane 100% / 100%; arc-count accuracy 97.0%, matched arcs
   99.0%, word precision 0.978 / recall 0.972**; controls confirm glyph reading (word-ablated 0.0% everywhere,
   code-swap follows new codes 100% vs old 0.0%). The grounded LLM decoder (`qwen3.5:9b`) also consumes the
-  word-reader output. Next: refresh the web encoder on the 5k corpus (in progress) + scale to 10k for the last ~2%.
+  word-reader output. SigLIP rule encoder refreshed on the 5k corpus: val F1 **0.969** (macro 0.979), calibrated
+  thresholds **F1 0.981** (P 0.971 / R 0.991 / macro 0.987), index rebuilt (5038 images). Next: scale to 10k
+  for the last ~2% and wire the grounded VLM to read directly from pixels.
 - Web box wired to the models (`model_runtime.py`): Translate can run on the local t5 compiler (auto/`t5`/`llm`
-  engine toggle), and every Translate/Analyze result shows the fine-tuned CLIP readback (active rules + nearest
-  dataset phrases). Verified: `river give small voice` → readback R11 99.5%; canonical images → 97–98% phrase match.
+  engine toggle), and every Translate/Analyze result shows the fine-tuned SigLIP readback (active rules + nearest
+  dataset phrases). Verified: `river give small voice` → readback R11 100%, words river/give/voice; canonical
+  images → 93–96% phrase match; upload `synth_000` → words human 100%, LLM phrase "one human".
 
 ## Licence
 

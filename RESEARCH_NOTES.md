@@ -493,8 +493,8 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
   | code-swap: follows NEW codes | 83.0% | **56.2%** | reader tracks the swapped marks |
   | code-swap: matches OLD codes | 38.2% | **0.0%** | not memorising word↔geometry priors |
   → the reader genuinely reads the word glyphs.
-- Pending: refresh the web-app SigLIP rule encoder / index / thresholds on the
-  new 5000-image corpus (currently still the 1000-image checkpoint).
+- Done (see P2e): web-app SigLIP rule encoder / index / thresholds refreshed on
+  the 5000-image corpus (val F1 0.969, calibrated 0.981).
 
 ### Done — P2b: spatially-pooled slot CNN v2 (big jump)
 - Diagnosis: v1 ended in `AdaptiveAvgPool2d(1)` — it collapsed the 32×96
@@ -568,6 +568,29 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
   made SigLIP OOM at epoch-3 eval on DirectML; eval batch default lowered to 16
   for headroom. Re-run SigLIP training on the full 5k corpus after slot CNN
   finished.
+
+### Done — P2e: SigLIP rule encoder refreshed on the 5000-image corpus
+- `finetune_vision.py --max-images 5000 --epochs 8 --batch-size 32` on DirectML:
+  **val F1 0.969** (P 0.944 / R 0.995, macro 0.979) on the 1000-image held-out
+  split (best epoch 8; epoch 5 was 0.958, epoch 7 0.967). The old encoder
+  scored 0.906 on this corpus. (First attempt OOM'd at epoch-3 eval while the
+  slot CNN shared the GPU; eval batch lowered to 16 and the job rerun alone.)
+- `calibrate_thresholds.py --max-images 5000` (now defaults to 5000; old
+  hard-coded 800 split replaced): per-rule thresholds → **P 0.971 / R 0.991 /
+  F1 0.981 / macro 0.987** (vs 0.969 / 0.979 at 0.5 on the same val split).
+- `model_runtime.py --build-index`: 5038 images, 768-d (new encoder embeddings).
+- Web `/api/analyze` + `/api/job` gating fix: library phrase candidates are
+  passed to the LLM decoder only for library-form images (polar top ≥ 70);
+  synthetic renders use the word reader + vision-index neighbours instead, so
+  `synth_000` now decodes as "one human" (its ground truth) instead of a bogus
+  polar match.
+- LLM decoder grounding hardened: `llm_decode(..., ground_words=...)` echoes the
+  word-reader list deterministically in `words` (the 9B model kept copying the
+  neighbour phrase's "one" into `words`); prompt rules tightened too.
+- Verified live on the restarted web server (`8765`): `test_web.py`,
+  `test_web2.py`, `test_web3.py` all pass; translate `river give small voice`
+  → active R11, words river/give/voice at 100%; analyze `Ian1` → ian; upload
+  `synth_000` → words `human` 100%, LLM phrase "one human".
 
 ### Done — web box: per-arc word reader wired (`model_runtime.words_decode`)
 - `words_decode(pil)` = lane-cluster glyph detection + slot CNN (TTA over ±1-bin

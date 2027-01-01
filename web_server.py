@@ -333,13 +333,16 @@ def _translate_job(job_id, text, tone, engine="auto"):
         # grounded with the calibrated measurements above.
         llm = None
         try:
+            ground_words = None
             if template is not None:
                 meas = ("RULES: not available for this image (canonical template; no codex-rule measurement) "
                         "-> set rules to [].\n"
                         f"LIBRARY PHRASE CANDIDATES (best first): '{template['phrase']}' (100%)")
             else:
                 meas = mr.measurements_from_readback(readback, words=words)
-            llm = mr.llm_decode(img, meas)
+                ground_words = [w["word"] for w in ((words or {}).get("words") or [])
+                                if isinstance(w, dict) and w.get("word")]
+            llm = mr.llm_decode(img, meas, ground_words=ground_words)
         except Exception as e:  # noqa: BLE001 - decoder is best effort
             llm = {"error": f"{type(e).__name__}: {e}"}
         upd(status="done", image=f"/img/{nombre}", features=points, center=center,
@@ -462,8 +465,16 @@ class Handler(BaseHTTPRequestHandler):
             # LLM decoder (qwen3.5:9b) — main decoder for image analysis.
             llm = None
             try:
-                meas = mr.measurements_from_readback(model_read, polar=ranking, words=words)
-                llm = mr.llm_decode(img, meas)
+                # Library phrase candidates only make sense for library-form
+                # images; a synthetic render (word glyphs found, polar match
+                # low) is a novel logogram -> no phrase candidate.
+                is_library = bool(ranking and ranking[0]["score"] >= 70)
+                meas = mr.measurements_from_readback(
+                    model_read, polar=ranking if is_library else None, words=words)
+                ground_words = None if is_library else [
+                    w["word"] for w in ((words or {}).get("words") or [])
+                    if isinstance(w, dict) and w.get("word")]
+                llm = mr.llm_decode(img, meas, ground_words=ground_words)
             except Exception as e:  # noqa: BLE001 - decoder is best effort
                 llm = {"error": f"{type(e).__name__}: {e}"}
             return self._json({

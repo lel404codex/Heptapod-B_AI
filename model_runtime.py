@@ -286,10 +286,13 @@ def _img_b64(pil_img, size=768):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def llm_decode(pil_img, measurements="", timeout=600):
+def llm_decode(pil_img, measurements="", timeout=600, ground_words=None):
     """Vision-LLM decoder: qwen3.5:9b reads the logogram + calibration measurements.
 
-    Returns {"model","rules","phrase","seen","confidence","seconds"} or {"error": ...}.
+    `ground_words`: if not None, the authoritative per-arc word-reader output
+    (list of words, possibly empty); it replaces the LLM's echoed `words` so
+    the grounding contract is deterministic.
+    Returns {"model","rules","words","phrase","seen","confidence","seconds"} or {"error": ...}.
     """
     if not _ensure_ollama():
         return {"error": "ollama unavailable"}
@@ -306,9 +309,11 @@ def llm_decode(pil_img, measurements="", timeout=600):
         "Grounding rules, follow exactly:\n"
         "- If a line 'RULES ABOVE CALIBRATED THRESHOLD:' lists ids, set rules to exactly those ids. "
         "If it says none, or a line 'RULES: not available' is present, set rules to [].\n"
-        "- If a line 'WORD READER' is present, set words to exactly those quoted words in the order given. "
-        "If it is absent, set words to [].\n"
-        "- If a line 'LIBRARY PHRASE CANDIDATES' is present, set phrase to the FIRST candidate phrase. "
+        "- If a line 'WORD READER' is present, set words to exactly the single-quoted words from that "
+        "line in the order given, and nothing else (never add words from other lines). If it is absent, "
+        "set words to [].\n"
+        "- If a line 'LIBRARY PHRASE CANDIDATES' is present, set phrase to the FIRST candidate phrase "
+        "(use that line only for `phrase`; never copy candidate phrase words into `words`). "
         "If it is absent, set phrase to an empty string (a novel logogram's words are not recoverable from ink).\n"
         "- 'seen' must describe the ink features literally; do not invent rule features that are not visible."
     )
@@ -342,7 +347,7 @@ def llm_decode(pil_img, measurements="", timeout=600):
         except (TypeError, ValueError):
             pass
     words_out = []
-    for w in out.get("words", []) or []:
+    for w in (out.get("words", []) or []) if ground_words is None else ground_words:
         ws = str(w).strip().lower()
         if ws and ws not in words_out:
             words_out.append(ws)

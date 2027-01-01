@@ -2,11 +2,12 @@
 
 The rule head outputs 25 independent sigmoid probabilities; the raw 0.5
 threshold under-predicts rare rules. This script sweeps thresholds on the
-held-out validation split (same seed-7 640/160 split) and picks, per rule, the
-threshold maximizing F1 (ties -> higher precision). Writes
-vision_thresholds.json, used by model_runtime.vision_analyze().
+held-out validation split (same seed-7 80/20 split as finetune_vision.py, over
+the 5000-image corpus) and picks, per rule, the threshold maximizing F1
+(ties -> higher precision). Writes vision_thresholds.json, used by
+model_runtime.vision_analyze().
 
-Usage:  python calibrate_thresholds.py
+Usage:  python calibrate_thresholds.py [--max-images 5000]
 """
 import os
 import sys
@@ -41,10 +42,14 @@ def f1_curve(p, y, grid):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-images", type=int, default=5000)
+    args = ap.parse_args()
     dev = du.get_device("auto")
     print("device:", du.device_label(dev), flush=True)
     recs = [json.loads(l) for l in open(DATASET, encoding="utf-8")]
-    synth = [r for r in recs if r["source"] == "synthetic"][:800]
+    synth = [r for r in recs if r["source"] == "synthetic"][:args.max_images]
     Y = rule_labels(synth).astype(int)
 
     rng = random.Random(7)
