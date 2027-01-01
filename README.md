@@ -170,3 +170,17 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
 - Web box wired to the models (`model_runtime.py`): Translate can run on the local t5 compiler (auto/`t5`/`llm`
   engine toggle), and every Translate/Analyze result shows the fine-tuned CLIP readback (active rules + nearest
   dataset phrases). Verified: `river give small voice` → readback R11 99.5%; canonical images → 97–98% phrase match.
+
+## Licence
+
+| Part | Licence |
+|---|---|
+| Code (`*.py`, `web/`, docs) | **MIT** — see `LICENSE` |
+| Logogram images (`Canonical_Heptapod/`, `Reference_Style/`) and derived templates (`canonicals_360.json`, `reference_360.json`, `codex_360.json`) | **CC BY-NC 4.0** — see `LICENSE-ASSETS` and `THIRD_PARTY_NOTICES.md` |
+| Generated outputs (`Dataset/`, rendered logograms) | CC BY-NC 4.0 when derived from the canonical templates |
+
+The image assets originate from **WolframResearch/Arrival-Movie-Live-Coding**
+(© Wolfram Research / Christopher Wolfram, CC BY-NC 4.0) and depict artwork from
+the film *Arrival* (2016); all rights in the film's artwork remain with their
+respective holders. This is an unofficial, non-commercial research/educational
+project — not affiliated with or endorsed by Wolfram Research or the film's producers.

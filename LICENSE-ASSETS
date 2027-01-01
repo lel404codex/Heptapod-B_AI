@@ -1,0 +1,23 @@
+ASSETS LICENCE — Creative Commons Attribution-NonCommercial 4.0 International
+=============================================================================
+
+The following files in this repository are NOT covered by the MIT licence in
+LICENSE. They are licensed under Creative Commons Attribution-NonCommercial 4.0
+International (CC BY-NC 4.0):
+
+    Canonical_Heptapod/      (22 logogram images)
+    Reference_Style/         (16 logogram images)
+    canonicals_360.json      (polar-profile templates extracted from them)
+    reference_360.json       (polar-profile templates extracted from them)
+    codex_360.json           (grammar rules reverse-engineered from them)
+
+Licence text: https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+Human summary: https://creativecommons.org/licenses/by-nc/4.0/
+
+You are free to share and adapt these files for non-commercial purposes,
+provided you give appropriate credit (see THIRD_PARTY_NOTICES.md), link to the
+licence, and indicate if changes were made. You may not use them for commercial
+purposes.
+
+All other files in the repository (Python source, web front end, documentation,
+synthetic reports) remain under the MIT licence (see LICENSE).
