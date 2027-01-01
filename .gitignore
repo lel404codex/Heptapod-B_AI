@@ -2,7 +2,9 @@
 Dataset/
 Generated_Logograms/
 models/
-vision_index.npz
+vision_index*.npz
+vision_thresholds_*.json
+finetune_vision_report_*.json
 vision_embed_cache*.npz
 vision_patch_cache*.npz
 ScriptLogoJpegs/
