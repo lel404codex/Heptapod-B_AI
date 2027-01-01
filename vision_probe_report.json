@@ -1,0 +1,177 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "canonical_loo": {
+    "clip_nn": {
+      "n": 22,
+      "top1_phrase_acc": 0.18181818181818182,
+      "top1_file_acc": 0.0
+    },
+    "polar_iou": {
+      "n": 22,
+      "top1_phrase_acc": 0.045454545454545456
+    }
+  },
+  "rule_probe": {
+    "n_train": 640,
+    "n_val": 160,
+    "pos_rate_val": 0.03675,
+    "micro": {
+      "precision": 0.482,
+      "recall": 0.83,
+      "f1": 0.61
+    },
+    "macro_f1_supported_rules": 0.612,
+    "per_rule": {
+      "1": {
+        "support": 7,
+        "precision": 0.158,
+        "recall": 0.429,
+        "f1": 0.231
+      },
+      "2": {
+        "support": 2,
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "3": {
+        "support": 6,
+        "precision": 0.5,
+        "recall": 0.667,
+        "f1": 0.571
+      },
+      "4": {
+        "support": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "5": {
+        "support": 5,
+        "precision": 0.2,
+        "recall": 0.4,
+        "f1": 0.267
+      },
+      "6": {
+        "support": 4,
+        "precision": 0.364,
+        "recall": 1.0,
+        "f1": 0.533
+      },
+      "7": {
+        "support": 6,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857
+      },
+      "8": {
+        "support": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "9": {
+        "support": 11,
+        "precision": 0.529,
+        "recall": 0.818,
+        "f1": 0.643
+      },
+      "10": {
+        "support": 7,
+        "precision": 0.778,
+        "recall": 1.0,
+        "f1": 0.875
+      },
+      "11": {
+        "support": 7,
+        "precision": 0.3,
+        "recall": 0.857,
+        "f1": 0.444
+      },
+      "12": {
+        "support": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "13": {
+        "support": 5,
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.769
+      },
+      "14": {
+        "support": 7,
+        "precision": 0.312,
+        "recall": 0.714,
+        "f1": 0.435
+      },
+      "15": {
+        "support": 2,
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "16": {
+        "support": 4,
+        "precision": 0.333,
+        "recall": 0.75,
+        "f1": 0.462
+      },
+      "17": {
+        "support": 10,
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "18": {
+        "support": 9,
+        "precision": 0.562,
+        "recall": 1.0,
+        "f1": 0.72
+      },
+      "19": {
+        "support": 6,
+        "precision": 0.8,
+        "recall": 0.667,
+        "f1": 0.727
+      },
+      "20": {
+        "support": 8,
+        "precision": 0.889,
+        "recall": 1.0,
+        "f1": 0.941
+      },
+      "21": {
+        "support": 5,
+        "precision": 0.333,
+        "recall": 0.8,
+        "f1": 0.471
+      },
+      "22": {
+        "support": 1,
+        "precision": 0.333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "23": {
+        "support": 7,
+        "precision": 0.7,
+        "recall": 1.0,
+        "f1": 0.824
+      },
+      "24": {
+        "support": 8,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875
+      },
+      "25": {
+        "support": 7,
+        "precision": 0.667,
+        "recall": 0.857,
+        "f1": 0.75
+      }
+    }
+  }
+}

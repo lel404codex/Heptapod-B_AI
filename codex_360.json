@@ -1,0 +1,377 @@
+[
+    {
+        "id": 1,
+        "source_images_analyzed": [
+            "Louise1",
+            "Humanity1",
+            "Human1"
+        ],
+        "visual_pattern_observed": "Angular gaps and wave oscillations in the Base_Ring",
+        "category": "Verb Tenses",
+        "concept": "Temporal Shift",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Angular gap with wave oscillations",
+        "human_description": "This rule modifies the concept arc by introducing an angular gap with wave oscillations, which visually represents a shift in time, distinguishing between past, present, and future tenses.",
+        "polar_math_instruction": "r = 0.98R, theta_start = 0.05π, theta_mid = 0.15π, theta_end = 0.25π, delta_theta = 0.1π"
+    },
+    {
+        "id": 2,
+        "source_images_analyzed": [
+            "Solve1",
+            "HepReply1",
+            "Earth1"
+        ],
+        "visual_pattern_observed": "Ink droplets and loops within the inner zone",
+        "category": "Negation",
+        "concept": "InkDropNegation",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Single ink droplet within the inner zone",
+        "human_description": "This rule represents negation by placing a single ink droplet within the inner zone. The droplet's presence indicates the absence or negation of the concept it represents.",
+        "polar_math_instruction": "r = 0.85R, theta_start = 0.15π, theta_end = 0.25π, delta_theta = 0.1π"
+    },
+    {
+        "id": 3,
+        "source_images_analyzed": [
+            "Abbott1",
+            "Louise1",
+            "Time1"
+        ],
+        "visual_pattern_observed": "Specific ink/stroke feature visible in the attached native photos",
+        "category": "Plurality & Collective Nouns",
+        "concept": "ManyGroup",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Triple parallel strand split",
+        "human_description": "This rule modifies the concept arc by using a triple parallel strand split within the Base_Ring. This visual feature is distinct from the existing rule for 'Temporal Shift: Angular gap with wave oscillations' and is used to represent concepts related to plurality and collective nouns.",
+        "polar_math_instruction": "r = 0.98R, theta_start = 0.05π, theta_mid = 0.2π, theta_end = 0.35π, delta_theta = 0.1π"
+    },
+    {
+        "id": 4,
+        "source_images_analyzed": [
+            "Solve1",
+            "Humanity1",
+            "AbbottChoosesSaveLouiseIan1"
+        ],
+        "visual_pattern_observed": "Specific ink/stroke feature visible in the attached native photos",
+        "category": "Yes/No Questions & Interrogative Framing",
+        "concept": "Ink Cluster Query",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Forked 30-degree outward tendril",
+        "human_description": "This rule modifies any concept arc by adding a forked tendril at a 30-degree angle from the base ring, which visually represents a yes/no question or interrogative framing.",
+        "polar_math_instruction": "r = 1.25R, theta_start = 0.05π, theta_mid = 0.1π, theta_end = 0.15π, delta_theta = 0.05π"
+    },
+    {
+        "id": 5,
+        "source_images_analyzed": [
+            "Time1",
+            "YouHaveChooseLife1",
+            "ThereIsNoLinearTime1"
+        ],
+        "visual_pattern_observed": "Specific ink/stroke feature visible in the attached native photos",
+        "category": "Wh- Questions",
+        "concept": "Ink Cluster Query: Curved 45-degree outward tendril",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Curved 45-degree outward tendril",
+        "human_description": "This rule introduces a curved outward tendril in the Outer Zone, which visually distinguishes it from the existing forked 30-degree tendril. It is designed to represent a unique visual feature for Wh- questions.",
+        "polar_math_instruction": "r = 1.25R, theta_start = 0.75 * pi, theta_mid = 0.75 * pi + 0.25 * delta_theta, theta_end = 0.75 * pi + delta_theta, delta_theta = 0.25 * pi"
+    },
+    {
+        "id": 6,
+        "source_images_analyzed": [
+            "Human1",
+            "Humanity1",
+            "Weapon1"
+        ],
+        "visual_pattern_observed": "Specific ink/stroke feature visible in the attached native photos",
+        "category": "Conditional Clauses",
+        "concept": "Ink Cluster Query: Forked 30-degree outward tendril",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Forked 30-degree outward tendril",
+        "human_description": "This rule introduces a forked outward tendril at a 30-degree angle from the base ring, which visually distinguishes it from the existing rules in the Base_Ring zone. It is designed to represent conditional clauses by visually branching out from the central base, symbolizing the divergence of conditions.",
+        "polar_math_instruction": "r = 0.98R, theta_start = 0.75 * pi, theta_mid = 0.75 * pi + 0.15 * pi, theta_end = 0.75 * pi + 0.3 * pi, delta_theta = 0.15 * pi"
+    },
+    {
+        "id": 7,
+        "source_images_analyzed": [
+            "Costello1",
+            "AbbotIsDead1",
+            "WeaponToolDuality1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double parallel hairline splits, thick ink pools",
+        "category": "Logical Conjunctions",
+        "concept": "Parallel Split Conjunction",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Double parallel splits",
+        "human_description": "This rule introduces a unique double parallel strand split within the Base_Ring, visually distinguishing it from existing rules. This mechanism represents logical conjunctions by emphasizing parallelism and unity, symbolizing 'and' or 'both'.",
+        "polar_math_instruction": "r = 0.98R, theta_start = theta_mid - 0.25 * delta_theta, theta_mid = theta_start + 0.5 * delta_theta, theta_end = theta_mid + 0.25 * delta_theta"
+    },
+    {
+        "id": 8,
+        "source_images_analyzed": [
+            "OfferWeapon_1",
+            "SolveOnYouNow1",
+            "Time1"
+        ],
+        "visual_pattern_observed": "Tapering tendrils and double splits",
+        "category": "Logical Disjunctions",
+        "concept": "Or-Clause Tendrils",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Inward-curving double splits",
+        "human_description": "This rule introduces an inward-curving double split tendril that visually represents the logical concept of an 'or' clause, indicating an alternative choice or disjunction.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.5 * delta_theta, theta_mid = theta_mid, theta_end = theta_mid + 0.5 * delta_theta, delta_theta = 0.2 * pi"
+    },
+    {
+        "id": 9,
+        "source_images_analyzed": [
+            "OfferWeapon_1",
+            "Human1",
+            "Solve1"
+        ],
+        "visual_pattern_observed": "Inward crescent hooks",
+        "category": "Causality & Purpose",
+        "concept": "Cause-Effect Arc",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Inward-curving crescent hook",
+        "human_description": "This rule adds an inward-curving crescent hook to the base ring, visually representing cause and effect relationships.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.5 * delta_theta, theta_mid = theta_mid, theta_end = theta_mid + 0.5 * delta_theta, delta_theta = 0.4 * pi"
+    },
+    {
+        "id": 10,
+        "source_images_analyzed": [
+            "AbbottChoosesSaveLouiseIan1",
+            "AbbotIsDead1",
+            "BeforeAndAfter1"
+        ],
+        "visual_pattern_observed": "Inward crescent hooks",
+        "category": "Possession & Belonging",
+        "concept": "CrescentHooksPossession",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Two inward crescent hooks",
+        "human_description": "This rule indicates possession or belonging by using two inward crescent hooks placed symmetrically within the inner zone. The hooks' orientation and placement modify the concept arc to signify ownership or possession.",
+        "polar_math_instruction": "r = 0.8R, theta_start = theta_mid - 0.5*delta_theta, theta_end = theta_mid + 0.5*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 11,
+        "source_images_analyzed": [
+            "Solve1",
+            "YouHaveChooseLife1",
+            "Heptapod1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, thick ink pools, small satellite droplets",
+        "category": "Adjectives & Physical Qualities",
+        "concept": "Size & Intensity Modifier",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Concentric ring tendrils",
+        "human_description": "This rule modifies any concept arc by adding concentric ring tendrils at both ends, which visually represent the size and intensity of a physical quality.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.5*delta_theta, theta_mid = theta_mid, theta_end = theta_mid + 0.5*delta_theta, delta_theta = 0.15*pi"
+    },
+    {
+        "id": 12,
+        "source_images_analyzed": [
+            "Ian1",
+            "Earth1",
+            "Human_1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double splits, crescent hooks",
+        "category": "Adverbs of Manner & Speed",
+        "concept": "MannerSpeedModifier",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Short inward-curving tendrils",
+        "human_description": "This rule modifies any concept arc by adding short inward-curving tendrils with tapering ends, representing adverbs of manner and speed such as 'quickly' and 'slowly'. These tendrils are distinct from existing logical disjunctions and causality arcs.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.25 * delta_theta, theta_end = theta_mid + 0.25 * delta_theta, delta_theta = 0.15 * pi"
+    },
+    {
+        "id": 13,
+        "source_images_analyzed": [
+            "OfferWeapon1",
+            "Earth1",
+            "Costello1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double splits, ink pools",
+        "category": "Spatial Prepositions",
+        "concept": "InwardCurvesSpatial",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Inward curves and splits",
+        "human_description": "This rule modifies concept arcs by embedding inward curves and splits within the arc to indicate spatial relationships such as inside, outside, above, and below. The inward curves and splits are positioned within the inner zone to avoid overlapping with other rules.",
+        "polar_math_instruction": "r = 0.8R, theta_start = theta_mid - 0.6*delta_theta, theta_end = theta_mid + 0.6*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 14,
+        "source_images_analyzed": [
+            "SolveOnYouNow1",
+            "Human_1",
+            "OfferWeapon1"
+        ],
+        "visual_pattern_observed": "tapering tendrils",
+        "category": "Directional Motion",
+        "concept": "Approach-Avoid",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Tapering outward tendril",
+        "human_description": "This rule modifies any concept arc by adding a tapering tendril that starts thick and thins towards the end, symbolizing movement towards or away from something.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.5*delta_theta, theta_end = theta_mid + 0.5*delta_theta, width_start = 0.05, width_end = 0.01, delta_width = (width_start - width_end) / (theta_end - theta_start)"
+    },
+    {
+        "id": 15,
+        "source_images_analyzed": [
+            "BeforeAndAfter1",
+            "AbbottChoosesSaveLouiseIan1",
+            "YouHaveChooseLife1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double splits, crescent hooks",
+        "category": "Numbers & Exact Quantities",
+        "concept": "CountModifier",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Outward curved tendrils with splits",
+        "human_description": "This rule modifies any concept arc by adding outward curved tendrils with double splits and inward crescent hooks, representing specific numerical quantities or exact counts.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.4*delta_theta, theta_end = theta_mid + 0.4*delta_theta, delta_theta = 0.2*pi"
+    },
+    {
+        "id": 16,
+        "source_images_analyzed": [
+            "WeaponToolDuality1",
+            "Solve1",
+            "Human1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double parallel hairline splits, thick ink pools",
+        "category": "Degree & Comparison",
+        "concept": "Quantitative Relationship",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Tapering tendril with thick pool",
+        "human_description": "This rule introduces a tapering tendril with a thick ink pool at its end. The tapering tendril visually represents a reduction or lessening, whereas the thick ink pool at the end signifies a concentration or abundance. This mechanism distinguishes itself from existing rules by its unique combination of tapering and pooling, effectively symbolizing comparative quantification.",
+        "polar_math_instruction": "r = 0.98R, theta_start = theta_mid - 0.3 * delta_theta, theta_mid = theta_start + 0.6 * delta_theta, theta_end = theta_mid + 0.4 * delta_theta"
+    },
+    {
+        "id": 17,
+        "source_images_analyzed": [
+            "Heptapod1",
+            "Costello1",
+            "Humanity1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double splits, ink pools",
+        "category": "Modal Verbs of Necessity",
+        "concept": "InkBlobNecessity",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Small ink blobs in clusters",
+        "human_description": "This rule modifies concept arcs to express necessity by embedding small clusters of ink blobs within the arc. These clusters are placed in the inner zone to avoid overlapping with other rules, emphasizing the strength of necessity.",
+        "polar_math_instruction": "r = 0.82R, theta_start = theta_mid - 0.4*delta_theta, theta_end = theta_mid + 0.4*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 18,
+        "source_images_analyzed": [
+            "Solve1",
+            "Earth1",
+            "Weapon1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, small satellite droplets",
+        "category": "Modal Verbs of Possibility",
+        "concept": "SatelliteDropletsPossibility",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Satellite droplets around arc",
+        "human_description": "This rule modifies concept arcs to express possibility by embedding small satellite droplets around the arc. These droplets, positioned symmetrically around the arc, indicate a sense of potential or possibility associated with the concept.",
+        "polar_math_instruction": "r = 0.85R, theta_start = theta_mid - 0.7*delta_theta, theta_end = theta_mid + 0.7*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 19,
+        "source_images_analyzed": [
+            "OfferWeapon1",
+            "AbbotIsDead1",
+            "WeaponToolDuality1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double parallel hairline splits, thick ink pools",
+        "category": "Imperatives & Commands",
+        "concept": "ImperativeGesture",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Short inward-curving tendrils with thick pools",
+        "human_description": "This rule modifies any concept arc by adding short inward-curving tendrils and thick ink pools, symbolizing imperative and command phrases. These tendrils are distinct from existing adverb modifiers and directional motion tendrils.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.3*delta_theta, theta_end = theta_mid + 0.3*delta_theta, width_start = 0.08, width_end = 0.04, ink_pool_start = theta_start + 0.1*delta_theta, ink_pool_end = theta_start + 0.4*delta_theta, delta_theta = 0.4*pi"
+    },
+    {
+        "id": 20,
+        "source_images_analyzed": [
+            "Abbott1",
+            "Weapon1",
+            "Earth1"
+        ],
+        "visual_pattern_observed": "Tapering tendrils, double splits",
+        "category": "Quotation & Reported Speech",
+        "concept": "Speech Loop",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Looping tendril split",
+        "human_description": "This rule introduces a looping tendril with a split that visually represents the looping nature of quoted speech, diverging from the main concept to signify a different speaker or thought. It distinguishes itself with its unique looping and splitting mechanics, symbolizing the encapsulation and distinction of quoted or reported speech.",
+        "polar_math_instruction": "r = 0.98R, theta_start = theta_mid - 0.4 * delta_theta, theta_mid = theta_start + 0.8 * delta_theta, theta_end = theta_mid + 0.2 * delta_theta"
+    },
+    {
+        "id": 21,
+        "source_images_analyzed": [
+            "Human_1",
+            "Abbott1",
+            "Solve1"
+        ],
+        "visual_pattern_observed": "Inward crescent hooks",
+        "category": "Reflexive & Mutual Actions",
+        "concept": "CrescentHooksReflexive",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Single inward crescent",
+        "human_description": "This rule indicates reflexive actions by using a single inward crescent hook within the inner zone. The hook's presence modifies the concept arc to signify actions performed by the subject upon itself.",
+        "polar_math_instruction": "r = 0.78R, theta_start = theta_mid - 0.4*delta_theta, theta_end = theta_mid + 0.4*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 22,
+        "source_images_analyzed": [
+            "Louise1",
+            "Abbott1",
+            "OfferWeapon_1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double parallel hairline splits, inward crescent hooks",
+        "category": "Existential Statements",
+        "concept": "TendrilExistence",
+        "radial_zone": "Inner_Zone (0.72R - 0.96R)",
+        "visual_mechanism": "Tapered tendrils with splits",
+        "human_description": "This rule modifies concept arcs to express existence by embedding tapered tendrils with double parallel hairline splits within the arc. The inward crescent hooks at the end of each tendril emphasize the existential nature of the concept.",
+        "polar_math_instruction": "r = 0.8R, theta_start = theta_mid - 0.5*delta_theta, theta_end = theta_mid + 0.5*delta_theta, delta_theta = 0.1*theta_end"
+    },
+    {
+        "id": 23,
+        "source_images_analyzed": [
+            "SolveOnYouNow1",
+            "WeaponToolDuality1",
+            "OfferWeapon_1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, inward crescent hooks",
+        "category": "State Change & Process",
+        "concept": "Transformation Pathway",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Tapering tendril with crescent",
+        "human_description": "This rule introduces a tapering tendril that transitions into an inward crescent hook, visually symbolizing the concept of transformation and state change. The tapering tendril represents the beginning state, transitioning into the crescent form which symbolizes the end state, effectively illustrating the process of transformation.",
+        "polar_math_instruction": "r = 0.98R, theta_start = theta_mid - 0.35 * delta_theta, theta_mid = theta_start + 0.7 * delta_theta, theta_end = theta_mid + 0.2 * delta_theta"
+    },
+    {
+        "id": 24,
+        "source_images_analyzed": [
+            "Costello1",
+            "AbbotIsDead1",
+            "Human_1"
+        ],
+        "visual_pattern_observed": "tapering tendrils, double parallel hairline splits, inward crescent hooks",
+        "category": "Uncertainty & Probability",
+        "concept": "Probability Arc",
+        "radial_zone": "Outer_Zone (1.04R - 1.40R)",
+        "visual_mechanism": "Short inward-curving tendrils with splits and hooks",
+        "human_description": "This rule modifies any concept arc by adding short inward-curving tendrils with tapering ends, double parallel hairline splits, and inward crescent hooks, symbolizing uncertainty and probability.",
+        "polar_math_instruction": "r = 1.25R, theta_start = theta_mid - 0.35*delta_theta, theta_mid = theta_mid, theta_end = theta_mid + 0.35*delta_theta, delta_theta = 0.3*pi, split_start = theta_mid - 0.15*delta_theta, split_end = theta_mid + 0.15*delta_theta, hook_start = theta_mid - 0.2*delta_theta, hook_end = theta_mid + 0.2*delta_theta"
+    },
+    {
+        "id": 25,
+        "source_images_analyzed": [
+            "AbbotIsDead1",
+            "ThereIsNoLinearTime1",
+            "Human1"
+        ],
+        "visual_pattern_observed": "inward crescent hooks",
+        "category": "Focus & Semantic Emphasis Marker",
+        "concept": "Emphasis Crescent",
+        "radial_zone": "Base_Ring (0.96R - 1.04R)",
+        "visual_mechanism": "Inward crescent hook",
+        "human_description": "This rule introduces an inward crescent hook, visually emphasizing the concept it is attached to. It distinguishes itself from existing rules by its unique crescent shape, which can be used to highlight or emphasize specific aspects or keywords within a sentence.",
+        "polar_math_instruction": "r = 0.98R, theta_start = theta_mid - 0.25 * delta_theta, theta_mid = theta_start + 0.5 * delta_theta, theta_end = theta_mid + 0.15 * delta_theta"
+    }
+]

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heptapod B — Semagram Translation System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #101416;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1d2a2c;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+  #marco {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 10px solid #1b2124;
+    background: #2a3336;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 18px 8px;
+    color: #c8d6d8;
+    letter-spacing: .18em;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  header #title b { color: #eef5f5; font-weight: 600; }
+  header #state { font-family: Consolas, "Courier New", monospace; letter-spacing: .06em; color: #9fd8c9; text-transform: none; }
+  #progress { height: 3px; background: #3a4548; }
+  #fill { height: 100%; width: 0%; background: #57c39a; transition: width .6s ease; }
+  main { flex: 1; display: flex; min-height: 0; }
+
+  /* ---------- board de cristal ---------- */
+  #board {
+    position: relative; flex: 1;
+    background:
+      radial-gradient(ellipse at 50% 42%, #b7c9ca 0%, #9fb6b8 55%, #879fa2 100%);
+    box-shadow: inset 0 0 90px rgba(30,50,52,.35);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* Imagen + overlays viven en UN solo stage con el tamano exacto de
+     la imagen mostrada: los points caen sobre el logograma, ni desplazados
+     ni escalados (antes la imagen iba al 92% y el SVG al 100% del tablero). */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+    width: 600px; height: 600px;
+  }
+  #logo {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+  }
+  #logo.visible { opacity: 1; }
+  #logo.tinta { animation: tintaIn 2.4s ease-out both; }
+  @keyframes tintaIn {
+    from { filter: blur(16px) brightness(1.12); opacity: .1; transform: scale(1.03); }
+    to   { filter: blur(0) brightness(1); opacity: 1; transform: scale(1); }
+  }
+  #logo { transition: opacity .4s; }
+  svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sector { stroke: rgba(35,58,60,.38); stroke-width: 1; stroke-dasharray: 2 7; }
+  .guide { fill: none; stroke: rgba(35,58,60,.16); stroke-width: 1; }
+  .line { stroke: #178a52; stroke-width: 1.4; opacity: 0; transition: opacity .5s ease; }
+  .line.visible { opacity: .8; }
+  .point { fill: #b03a2a; stroke: #f2e9e4; stroke-width: .8; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .point.visible { opacity: 1; animation: pop .35s ease both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+  #empty {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    letter-spacing: .35em; font-size: 13px; color: rgba(29,42,44,.55); text-transform: uppercase;
+  }
+  .marker {
+    position: absolute; right: 10px; color: #b03a2a; font-family: Consolas, monospace;
+    font-size: 13px; opacity: 0; transition: opacity .5s;
+  }
+  .marker.visible { opacity: 1; }
+  #m2 { top: 24%; } #m3 { top: 52%; } #m4 { top: 86%; }
+  #final-phrase {
+    position: absolute; left: 0; right: 0; bottom: 12px; text-align: center;
+    font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: #22383a;
+    opacity: 0; transition: opacity .8s;
+  }
+  #final-phrase.visible { opacity: 1; }
+
+  /* ---------- biblioteca ---------- */
+  #library {
+    width: 300px; flex: none;
+    background: #b3c5c7;
+    border-left: 6px solid #232b2e;
+    display: flex; flex-direction: column;
+    box-shadow: inset 0 0 40px rgba(30,50,52,.18);
+  }
+  .lib-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; color: #54696b; font-size: 13px; letter-spacing: .08em;
+    border-bottom: 1px solid rgba(35,58,60,.25);
+  }
+  #candidates { list-style: none; padding: 14px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 90px; }
+  /* ---------- model readback (fine-tuned CLIP encoder) ---------- */
+  #readback { flex: none; padding: 10px 16px; border-top: 1px solid rgba(35,58,60,.25); font-family: Consolas, monospace; font-size: 11px; color: #2c3f41; }
+  #readback:empty { display: none; }
+  #readback .rb-title { letter-spacing: .15em; font-size: 11px; color: #54696b; margin-bottom: 4px; }
+  #readback .rb-rules { margin-bottom: 6px; line-height: 2; }
+  #readback .chip.hot { background: rgba(176,58,42,.15); border-color: rgba(176,58,42,.55); }
+  #readback .rb-neigh div { display: flex; justify-content: space-between; gap: 6px; line-height: 1.6; }
+  #readback .rb-neigh .sc { color: #7d3535; flex: none; }
+  #readback .rb-neigh .ph { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* ---------- LLM decoder (qwen3.5:9b) — main decoder ---------- */
+  #llm-decode { flex: none; padding: 10px 16px; border-top: 1px solid rgba(35,58,60,.25); font-family: Consolas, monospace; font-size: 11px; color: #2c3f41; }
+  #llm-decode:empty { display: none; }
+  #llm-decode .ld-title { letter-spacing: .15em; font-size: 11px; color: #54696b; margin-bottom: 4px; }
+  #llm-decode .ld-phrase { font-size: 13px; color: #16211f; letter-spacing: .04em; margin-bottom: 4px; }
+  #llm-decode .ld-rules { margin-bottom: 4px; line-height: 2; }
+  #llm-decode .ld-seen { color: #54696b; font-style: italic; line-height: 1.5; margin-bottom: 3px; }
+  #llm-decode .ld-meta { color: #7d3535; }
+  #candidates li {
+    opacity: 0; transform: translateX(12px);
+    transition: opacity .45s ease, transform .45s ease;
+    margin-bottom: 13px;
+  }
+  #candidates li.visible { opacity: 1; transform: none; }
+  /* Cada candidate es UNA phrase completa que se lee seguida (nunca
+     palabras sueltas en entradas separadas): la phrase ocupa su line
+     con wrap natural y el % va a su derecha sin empujarla ni partirla. */
+  #candidates .cand-top { display: flex; align-items: flex-start; gap: 8px; }
+  #candidates .word {
+    flex: 1; min-width: 0;
+    font-size: 15px; line-height: 1.4; letter-spacing: .07em;
+    color: #16211f; overflow-wrap: anywhere; text-transform: uppercase;
+  }
+  #candidates .score { flex: none; padding-top: 2px; font-family: Consolas, monospace; font-size: 12px; color: #7d3535; }
+  #candidates .bar { display: block; height: 3px; background: #6e8a88; margin-top: 6px; width: 0; transition: width .9s ease; }
+  #candidates li.visible .bar { width: var(--w); }
+  #no-match { padding: 0 16px 10px; font-size: 12px; color: #54696b; font-style: italic; }
+  #blueprint { margin-top: auto; padding: 12px 16px; border-top: 1px solid rgba(35,58,60,.25); font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.7; color: #2c3f41; }
+  #blueprint .bp-title { letter-spacing: .15em; font-size: 11px; color: #54696b; margin-bottom: 4px; }
+  .chip { display: inline-block; background: rgba(23,138,82,.16); border: 1px solid rgba(23,138,82,.5); border-radius: 3px; padding: 0 5px; margin-right: 3px; font-size: 10.5px; }
+  .chip.rol { background: rgba(176,58,42,.12); border-color: rgba(176,58,42,.45); }
+
+  /* ---------- controles ---------- */
+  footer { background: #1b2124; padding: 10px 16px 14px; color: #c8d6d8; }
+  #log { font-family: Consolas, monospace; font-size: 11px; color: #7fae9f; height: 54px; overflow: hidden; margin-bottom: 8px; }
+  #log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila-controles { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #text {
+    flex: 1; min-width: 260px; padding: 10px 12px; font-size: 15px;
+    background: #232b2e; border: 1px solid #46545a; color: #e8f2f2; border-radius: 3px;
+  }
+  #text:focus { outline: 1px solid #57c39a; }
+  button {
+    background: #2e3a3e; color: #d7e5e6; border: 1px solid #4a5a5f; border-radius: 3px;
+    padding: 9px 14px; font-size: 12px; letter-spacing: .12em; cursor: pointer; text-transform: uppercase;
+  }
+  button:hover { background: #3a4a4e; }
+  button.activo { background: #178a52; border-color: #57c39a; color: #fff; }
+  #btn-translate { background: #178a52; border-color: #57c39a; color: #fff; font-weight: 600; }
+  #btn-translate:hover { background: #1b9e5e; }
+  button:disabled { opacity: .45; cursor: wait; }
+  .separador { width: 1px; height: 26px; background: #3a4548; }
+  label.file { cursor: pointer; }
+  #gallery { display: none; gap: 8px; overflow-x: auto; padding: 12px 2px 2px; }
+  #gallery.abierta { display: flex; }
+  #gallery figure { flex: none; width: 92px; text-align: center; cursor: pointer; }
+  #gallery img { width: 92px; height: 92px; object-fit: contain; background: #dfe9ea; border-radius: 3px; border: 1px solid #46545a; }
+  #gallery figcaption { font-size: 9.5px; color: #9db4b6; margin-top: 3px; letter-spacing: .04em; text-transform: uppercase; }
+  #gallery figure:hover img { border-color: #57c39a; }
+</style>
+</head>
+<body>
+<div id="marco">
+  <header>
+    <div id="title">HEPTAPOD B · <b>SEMOGRAM TRANSLATION SYSTEM</b></div>
+    <div id="state">awaiting transmission…</div>
+  </header>
+  <div id="progress"><div id="fill"></div></div>
+  <main>
+    <section id="board">
+      <div id="empty">awaiting ink</div>
+      <div id="stage">
+        <img id="logo" alt="Heptapod B logogram">
+        <svg id="sectores" class="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        <svg id="mesh" class="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+      </div>
+      <span class="marker" id="m2">2</span><span class="marker" id="m3">3</span><span class="marker" id="m4">4</span>
+      <div id="final-phrase"></div>
+    </section>
+    <aside id="library">
+      <div class="lib-head"><span>Library</span><span>▾ &nbsp;✕</span></div>
+      <ul id="candidates"></ul>
+      <div id="no-match"></div>
+      <div id="llm-decode"></div>
+      <div id="readback"></div>
+      <div id="blueprint"></div>
+    </aside>
+  </main>
+  <footer>
+    <div id="log"></div>
+    <div class="fila-controles">
+      <form id="form-translate" class="fila-controles" style="flex:1; display:flex; gap:10px; align-items:center;">
+        <input id="text" type="text" placeholder="Enter human phrase… e.g. There is no linear time" autocomplete="off">
+        <span id="tones">
+          <button type="button" data-tone="soft">soft</button>
+          <button type="button" data-tone="neutral" class="activo">neutral</button>
+          <button type="button" data-tone="intense">intense</button>
+        </span>
+        <span id="engines" title="Semantic compiler: auto (t5 → LLM fallback), t5 local model, or qwen2.5:14b LLM">
+          <button type="button" data-engine="auto" class="activo">auto</button>
+          <button type="button" data-engine="model">t5</button>
+          <button type="button" data-engine="llm">llm</button>
+        </span>
+        <button id="btn-translate" type="submit">Translate</button>
+      </form>
+      <div class="separador"></div>
+      <label class="file"><button type="button" id="btn-upload">Analyze image</button><input id="file" type="file" accept="image/*" hidden></label>
+      <button type="button" id="btn-gallery">Canonical library</button>
+    </div>
+    <div id="gallery"></div>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const SVGNS = "http://www.w3.org/2000/svg";
+let toneCurrent = "neutral";
+let engineCurrent = "auto";
+let pct = 0;
+let timers = [];
+let centroActual = [0.5, 0.5];
+function despues(fn, ms) {
+  const id = setTimeout(fn, ms);
+  timers.push(id);
+  return id;
+}
+function limpiarTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+}
+function ajustarEscenario() {
+  const img = $("#logo"), esc = $("#stage"), board = $("#board");
+  if (!img.naturalWidth || !board.clientWidth) return;
+  const maxW = board.clientWidth * 0.94, maxH = board.clientHeight * 0.92;
+  const asp = img.naturalWidth / img.naturalHeight;
+  let w = maxW, h = w / asp;
+  if (h > maxH) { h = maxH; w = h * asp; }
+  esc.style.width = w + "px";
+  esc.style.height = h + "px";
+}
+
+function log(msg) {
+  const el = document.createElement("div");
+  const t = new Date();
+  const ts = String(t.getMinutes()).padStart(2, "0") + ":" + String(t.getSeconds()).padStart(2, "0");
+  el.textContent = "[" + ts + "] " + msg;
+  const caja = $("#log");
+  caja.appendChild(el);
+  while (caja.children.length > 4) caja.removeChild(caja.firstChild);
+}
+function state(txt, p) {
+  $("#state").textContent = txt;
+  if (p !== undefined) { pct = p; $("#fill").style.width = pct + "%"; }
+}
+function creep(tope) {
+  if (pct < tope) { pct = Math.min(tope, pct + 1.5); $("#fill").style.width = pct + "%"; }
+}
+function dibujarSectores(cxFrac, cyFrac, Rfrac) {
+  const svg = $("#sectores");
+  svg.innerHTML = "";
+  const cx = cxFrac * 1000, cy = cyFrac * 1000, R = Rfrac * 1000;
+  for (const rr of [R * 0.5, R * 0.82, R * 1.12]) {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", rr);
+    c.setAttribute("class", "guide");
+    svg.appendChild(c);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    const l = document.createElementNS(SVGNS, "line");
+    l.setAttribute("x1", cx); l.setAttribute("y1", cy);
+    l.setAttribute("x2", cx + Math.cos(a) * R * 1.45);
+    l.setAttribute("y2", cy + Math.sin(a) * R * 1.45);
+    l.setAttribute("class", "sector");
+    svg.appendChild(l);
+  }
+}
+function limpiarTablero() {
+  limpiarTimers();
+  centroActual = [0.5, 0.5];
+  dibujarSectores(0.5, 0.5, 0.348);
+  $("#mesh").innerHTML = "";
+  $("#candidates").innerHTML = "";
+  $("#no-match").textContent = "";
+  $("#blueprint").innerHTML = "";
+  $("#readback").innerHTML = "";
+  $("#llm-decode").innerHTML = "";
+  $("#final-phrase").classList.remove("visible");
+  $("#final-phrase").textContent = "";
+  for (const id of ["m2", "m3", "m4"]) document.getElementById(id).classList.remove("visible");
+  const img = $("#logo");
+  img.classList.remove("visible", "tinta");
+  img.removeAttribute("src");
+  $("#empty").style.display = "flex";
+}
+function mostrarImagen(url, centro) {
+  const img = $("#logo");
+  centroActual = centro || [0.5, 0.5];
+  $("#empty").style.display = "none";
+  $("#empty").textContent = "loading: " + url; // DEBUG
+  img.classList.remove("visible", "tinta");
+  void img.offsetWidth;
+  log("loading image: " + url);
+  img.onload = () => {
+    log("image loaded: " + img.naturalWidth + "x" + img.naturalHeight);
+    ajustarEscenario();
+    img.classList.add("visible", "tinta");
+    $("#empty").textContent = ""; // DEBUG
+    dibujarSectores(centroActual[0], centroActual[1], 0.348);
+  };
+  img.onerror = (e) => {
+    log("image ERROR: " + url);
+    $("#empty").textContent = "ERROR loading: " + url;
+  };
+  img.src = url;
+  if (img.complete && img.naturalWidth) {
+    log("image already cached, showing");
+    ajustarEscenario();
+    img.classList.add("visible", "tinta");
+    $("#empty").textContent = "";
+    dibujarSectores(centroActual[0], centroActual[1], 0.348);
+  }
+}
+function mostrarFeatures(points) {
+  if (!points || !points.length) return;
+  const svg = $("#mesh");
+  svg.innerHTML = "";
+  const pts = points.map(p => [p[0] * 1000, p[1] * 1000]);
+  // lines: vecinos cercanos (malla tipo triangulacion de la pelicula),
+  // sin duplicar aristas y sin tirar cuerdas largas a traves del empty
+  const lines = [];
+  const vistas = new Set();
+  pts.forEach((p, i) => {
+    const dists = pts.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j])
+                     .filter(d => d[1] !== i).sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < 4 && k < dists.length; k++) {
+      if (dists[k][0] < 175) {
+        const j = dists[k][1];
+        const clave = i < j ? i + "-" + j : j + "-" + i;
+        if (!vistas.has(clave)) { vistas.add(clave); lines.push([p, pts[j]]); }
+      }
+    }
+  });
+  // Reparto temporal fijo: TODOS los points aparecen dentro de ~1.2s y las
+  // lines dentro de ~1.6s, haya 80 points o 400 (nada queda a medio dibujar)
+  const pasoLinea = lines.length ? Math.min(18, 1400 / lines.length) : 0;
+  lines.forEach((l, i) => {
+    const el = document.createElementNS(SVGNS, "line");
+    el.setAttribute("x1", l[0][0]); el.setAttribute("y1", l[0][1]);
+    el.setAttribute("x2", l[1][0]); el.setAttribute("y2", l[1][1]);
+    el.setAttribute("class", "line");
+    svg.appendChild(el);
+    despues(() => el.classList.add("visible"), 200 + i * pasoLinea);
+  });
+  const pasoPunto = Math.min(10, 1100 / pts.length);
+  pts.forEach((p, i) => {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", 5);
+    c.setAttribute("class", "point");
+    svg.appendChild(c);
+    despues(() => c.classList.add("visible"), i * pasoPunto);
+  });
+  for (const id of ["m2", "m3", "m4"]) document.getElementById(id).classList.add("visible");
+  log("feature extraction: " + pts.length + " points, mesh triangulated");
+}
+function mostrarCandidatos(lista) {
+  const ul = $("#candidates");
+  ul.innerHTML = "";
+  // Un candidate = una FRASE completa en una sola entrada, leible seguida.
+  // (Antes se emitia una word por concepto y habia que leerlas en orden.)
+  lista.forEach((c, i) => {
+    const li = document.createElement("li");
+    const top = document.createElement("div");
+    top.className = "cand-top";
+    const pal = document.createElement("span");
+    pal.className = "word";
+    pal.textContent = c.text;
+    pal.title = c.text;
+    const sc = document.createElement("span");
+    sc.className = "score";
+    sc.textContent = c.score + "%";
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.setProperty("--w", c.score + "%");
+    top.appendChild(pal);
+    top.appendChild(sc);
+    li.appendChild(top);
+    li.appendChild(bar);
+    ul.appendChild(li);
+    despues(() => li.classList.add("visible"), 200 + i * 280);
+  });
+}
+function mostrarBlueprint(bp, text) {
+  const caja = $("#blueprint");
+  if (!bp) { caja.innerHTML = ""; return; }
+  let html = '<div class="bp-title">SEMANTIC BLUEPRINT</div>';
+  if (bp.canonical) {
+    html += `<div>template: ${bp.canonical}</div><div>phrase: “${text}”</div>`;
+  } else {
+    for (const c of (bp.concepts || [])) {
+      const reglas = (c.rule_ids || []).map(r => `<span class="chip">R${r}</span>`).join("");
+      const rol = c.role ? `<span class="chip rol">${c.role}</span>` : "";
+      html += `<div>${String(c.root_word || "?").toUpperCase()} · w${c.weight ?? 1} ${reglas} ${rol}</div>`;
+    }
+  }
+  caja.innerHTML = html;
+}
+function mostrarReadback(rb) {
+  const box = $("#readback");
+  if (!rb) { box.innerHTML = ""; return; }
+  let html = '<div class="rb-title">MODEL READBACK · fine-tuned CLIP</div>';
+  if (rb.error) { html += `<div>model error: ${rb.error}</div>`; box.innerHTML = html; return; }
+  if (rb.rules_ood) {
+    html += '<div class="rb-rules">library image — rule decoder hidden (out of domain)</div>';
+  } else {
+    const actIds = new Set((rb.active || []).map(r => r.id));
+    const top = (rb.rules || []).slice().sort((a, b) => b.prob - a.prob)
+                  .filter(r => r.prob >= 0.05).slice(0, 4);
+    if (top.length) {
+      html += '<div class="rb-rules">' + top.map(r =>
+        `<span class="chip${actIds.has(r.id) ? " hot" : ""}" title="${actIds.has(r.id) ? "above calibrated threshold" : "below threshold (best guess)"}">R${r.id} ${Math.round(r.prob * 100)}%</span>`).join("") + '</div>';
+    } else {
+      html += '<div class="rb-rules">no rule detected</div>';
+    }
+  }
+  const neigh = rb.neighbors || [];
+  if (neigh.length) {
+    html += '<div class="rb-neigh">' + neigh.map(n =>
+      `<div><span class="ph" title="${n.phrase}">${String(n.phrase).toUpperCase()}</span>` +
+      `<span class="sc">${n.score}%</span></div>`).join("") + '</div>';
+  }
+  box.innerHTML = html;
+}
+function mostrarLLM(ld) {
+  const box = $("#llm-decode");
+  box.innerHTML = "";
+  if (!ld) return;
+  const title = document.createElement("div");
+  title.className = "ld-title";
+  title.textContent = "LLM DECODER · " + (ld.model || "qwen3.5:9b");
+  box.appendChild(title);
+  if (ld.error) {
+    const e = document.createElement("div");
+    e.className = "ld-meta";
+    e.textContent = "decoder error: " + ld.error;
+    box.appendChild(e);
+    return;
+  }
+  if (ld.phrase) {
+    const p = document.createElement("div");
+    p.className = "ld-phrase";
+    p.textContent = "“" + ld.phrase + "”";
+    box.appendChild(p);
+  }
+  const rules = ld.rules || [];
+  if (rules.length) {
+    const rdiv = document.createElement("div");
+    rdiv.className = "ld-rules";
+    rules.forEach(r => {
+      const c = document.createElement("span");
+      c.className = "chip hot";
+      c.textContent = "R" + r;
+      rdiv.appendChild(c);
+    });
+    box.appendChild(rdiv);
+  }
+  if (ld.seen) {
+    const s = document.createElement("div");
+    s.className = "ld-seen";
+    s.textContent = ld.seen;
+    box.appendChild(s);
+  }
+  const meta = [];
+  if (ld.confidence !== null && ld.confidence !== undefined) meta.push("confidence " + ld.confidence + "%");
+  if (ld.seconds !== undefined) meta.push(ld.seconds + " s");
+  if (meta.length) {
+    const m = document.createElement("div");
+    m.className = "ld-meta";
+    m.textContent = meta.join(" · ");
+    box.appendChild(m);
+  }
+}
+function fraseFinal(txt) {
+  const el = $("#final-phrase");
+  el.textContent = "“" + txt + "”";
+  el.classList.add("visible");
+}
+
+/* ---------------- traduccion text -> logograma ---------------- */
+let pollTimer = null;
+async function translate(text) {
+  limpiarTablero();
+  document.getElementById("btn-translate").disabled = true;
+  state("contact — compiling semantics…", 4);
+  log("transmission received: “" + text + "”");
+  log("semantic compilation (" + (engineCurrent === "llm" ? "qwen2.5:14b LLM, temp 0" :
+      engineCurrent === "model" ? "t5-small local model" : "t5-small local → LLM fallback") + ")…");
+  let job;
+  try {
+    const r = await fetch("/api/job", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, tone: toneCurrent, engine: engineCurrent })
+    });
+    job = await r.json();
+  } catch (e) {
+    state("error — server unreachable", 100);
+    log("ERROR: " + e.message);
+    document.getElementById("btn-translate").disabled = false;
+    return;
+  }
+  let bpMostrado = false, imgMostrada = false;
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const r = await fetch("/api/job/" + job.id);
+      const j = await r.json();
+      if (j.status === "compiling") { state("semantic compilation…", undefined); creep(48); }
+      if (j.blueprint && !bpMostrado) {
+        bpMostrado = true;
+        mostrarBlueprint(j.blueprint, text);
+        log("compiled by " + (j.engine || "?") + " — ink synthesis next");
+      }
+      if (j.status === "rendering") { state("ink synthesis…", 62); creep(74); }
+      if (j.status === "analyzing") {
+        state("feature extraction…", 86);
+        if (j.image && !imgMostrada) {
+          imgMostrada = true;
+          mostrarImagen(j.image + "?t=" + Date.now());
+          log("logogram resolved — analyzing features");
+        }
+      }
+      if (j.status === "done") {
+        clearInterval(pollTimer);
+        if (!imgMostrada) mostrarImagen(j.image + "?t=" + Date.now(), j.center);
+        if (j.center) {
+          centroActual = j.center;
+          ajustarEscenario();
+          dibujarSectores(j.center[0], j.center[1], 0.348);
+        }
+        mostrarFeatures(j.features);
+        mostrarCandidatos(j.candidates || []);
+        mostrarReadback(j.readback);
+        mostrarLLM(j.llm);
+        fraseFinal(text);
+        state("translation complete", 100);
+        log("translation complete — engine: " + (j.engine || "?") + ", model readback:");
+        const rb = j.readback;
+        if (rb && rb.active && rb.active.length) {
+          log("  rules: " + rb.active.map(r => "R" + r.id + " (" + Math.round(r.prob * 100) + "%)").join(" "));
+        }
+        if (rb && rb.neighbors && rb.neighbors.length) {
+          log("  nearest phrase: “" + rb.neighbors[0].phrase + "” " + rb.neighbors[0].score + "%");
+        }
+        document.getElementById("btn-translate").disabled = false;
+      }
+      if (j.status === "error") {
+        clearInterval(pollTimer);
+        state("error", 100);
+        log("ERROR: " + (j.error || "unknown"));
+        document.getElementById("btn-translate").disabled = false;
+      }
+    } catch (e) { /* reintenta en el siguiente pulso */ }
+  }, 700);
+}
+
+/* ---------------- analisis imagen -> text ---------------- */
+async function analyze(payload, urlImagen) {
+  limpiarTablero();
+  state("feature extraction…", 20);
+  log("analyzing logogram…");
+  if (urlImagen) mostrarImagen(urlImagen);
+  try {
+    const r = await fetch("/api/analyze", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    state("library matching…", 70);
+    if (urlImagen && j.center) {
+      centroActual = j.center;
+      ajustarEscenario();
+      dibujarSectores(j.center[0], j.center[1], 0.348);
+    }
+    mostrarFeatures(j.features);
+    mostrarCandidatos(j.candidates || []);
+    mostrarReadback(j.model);
+    mostrarLLM(j.llm);
+    if (j.model && j.model.active && j.model.active.length) {
+      log("model readback: " + j.model.active.map(r => "R" + r.id + " (" + Math.round(r.prob * 100) + "%)").join(" "));
+    }
+    if (j.llm && j.llm.phrase) {
+      fraseFinal(j.llm.phrase);
+      log("LLM decoder: “" + j.llm.phrase + "”" + (j.llm.error ? " (error: " + j.llm.error + ")" : ""));
+    } else if (j.phrase) {
+      fraseFinal(j.phrase);
+      log("best library match: “" + j.phrase + "” (" + (j.candidates[0] || {}).score + "%)");
+    } else {
+      $("#no-match").textContent = "no exact library match — nearest candidates above";
+      log("no exact library match");
+    }
+    state("analysis complete", 100);
+  } catch (e) {
+    state("error", 100);
+    log("ERROR: " + e.message);
+  }
+}
+
+/* ---------------- eventos ---------------- */
+$("#form-translate").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = $("#text").value.trim();
+  if (t) translate(t);
+});
+document.querySelectorAll("#tones button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#tones button").forEach(x => x.classList.remove("activo"));
+    b.classList.add("activo");
+    toneCurrent = b.dataset.tone;
+    log("tone set: " + toneCurrent);
+  });
+});
+document.querySelectorAll("#engines button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#engines button").forEach(x => x.classList.remove("activo"));
+    b.classList.add("activo");
+    engineCurrent = b.dataset.engine;
+    log("compiler engine: " + engineCurrent);
+  });
+});
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const urlLocal = URL.createObjectURL(f);
+    analyze({ imagen: reader.result }, urlLocal);
+  };
+  reader.readAsDataURL(f);
+  e.target.value = "";
+});
+$("#btn-gallery").addEventListener("click", async () => {
+  const gal = $("#gallery");
+  gal.classList.toggle("abierta");
+  if (gal.children.length || !gal.classList.contains("abierta")) return;
+  try {
+    const r = await fetch("/api/gallery");
+    const lista = await r.json();
+    for (const t of lista) {
+      const fig = document.createElement("figure");
+      fig.innerHTML = `<img src="/canonical/${encodeURIComponent(t.file)}" alt=""><figcaption>${t.phrase}</figcaption>`;
+      fig.addEventListener("click", () => analyze({ file: t.file }, "/canonical/" + encodeURIComponent(t.file)));
+      gal.appendChild(fig);
+    }
+    log("canonical library loaded: " + lista.length + " templates");
+  } catch (e) { log("ERROR loading gallery: " + e.message); }
+});
+
+window.addEventListener("resize", () => {
+  ajustarEscenario();
+  dibujarSectores(centroActual[0], centroActual[1], 0.348);
+});
+dibujarSectores(0.5, 0.5, 0.348);
+log("system ready — awaiting transmission");
+</script>
+</body>
+</html>

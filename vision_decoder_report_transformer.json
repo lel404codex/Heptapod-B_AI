@@ -1,0 +1,17 @@
+{
+  "encoder": "fine-tuned CLIP patch tokens (49x768 + CLS)",
+  "decoder": "3-layer TransformerDecoder with cross-attention, d=256, 4 heads",
+  "result": {
+    "n_train": 640,
+    "n_val": 160,
+    "vocab": 85,
+    "epochs": 120,
+    "exact_match": 0.0,
+    "token_accuracy": 0.8237,
+    "parse_ok_rate": 1.0,
+    "rule_set_f1": 0.1228,
+    "train_loss_final": 0.0062
+  },
+  "baseline_gru_token_acc": 0.8029,
+  "baseline_gru_exact": 0.0
+}

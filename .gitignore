@@ -1,0 +1,17 @@
+# ---- large / regenerable artifacts (rebuild with the scripts) ----
+Dataset/
+Generated_Logograms/
+models/
+vision_index.npz
+vision_embed_cache*.npz
+vision_patch_cache*.npz
+ScriptLogoJpegs/
+
+# ---- python / tooling ----
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.bak
+*.log

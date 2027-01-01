@@ -1,0 +1,19 @@
+{
+  "encoder": "fine-tuned CLIP ViT-B/32 vision tower",
+  "dataset": "1000 synthetic images with word-glyph lexicon (word_glyphs.py)",
+  "lexicon_size": 49,
+  "avg_words_per_image": 2.76,
+  "result": {
+    "micro": {
+      "precision": 0.156,
+      "recall": 0.27,
+      "f1": 0.198
+    },
+    "macro_f1_supported_words": 0.185,
+    "exact_word_set_accuracy": 0.0,
+    "n_val": 160,
+    "n_words_with_support": 49
+  },
+  "train_loss_final": 0.2581,
+  "reference_before_lexicon": "words were only a hash-width; decoders reached 0% exact blueprint; multi-label word F1 was not meaningful (no visible code)"
+}

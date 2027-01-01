@@ -1,0 +1,22 @@
+{
+  "n_train_strips": 11360,
+  "n_val_strips": 2844,
+  "n_images": 5000,
+  "per_slot_accuracy": 0.938,
+  "full_word_accuracy": 0.8105,
+  "epochs": 60,
+  "device": "DirectML:1 (AMD Radeon RX 7900 XT\u0000)",
+  "geometry": {
+    "lane_R": 0.775,
+    "half_angle": 0.36,
+    "strip": [
+      32,
+      96
+    ],
+    "strip_radii": [
+      0.72,
+      0.845
+    ],
+    "mark_scale": "dot r=0.042R, radial tick L=0.084R W=0.027R, tangential bar L=0.084R W=0.027R"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "device": "DirectML:1 (AMD Radeon RX 7900 XT\u0000)",
+  "epochs": 25,
+  "lr_encoder": 5e-06,
+  "lr_decoder": 0.001,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0024,
+      "exact_match": 0.0,
+      "token_accuracy": 0.6857,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0273
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4099,
+      "exact_match": 0.0,
+      "token_accuracy": 0.833,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0892
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3617,
+      "exact_match": 0.0,
+      "token_accuracy": 0.81,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0741
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3438,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8422,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0764
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.333,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8098,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0655
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3155,
+      "exact_match": 0.0063,
+      "token_accuracy": 0.8388,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0802
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2924,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8095,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0733
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2749,
+      "exact_match": 0.0,
+      "token_accuracy": 0.7849,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0738
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.2641,
+      "exact_match": 0.0,
+      "token_accuracy": 0.7934,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0749
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2312,
+      "exact_match": 0.0,
+      "token_accuracy": 0.821,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0975
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.183,
+      "exact_match": 0.0,
+      "token_accuracy": 0.819,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0512
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.1461,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8498,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.094
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.1211,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8234,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.1121
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.1009,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8303,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0946
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.086,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8601,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.1104
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.078,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8149,
+      "parse_ok_rate": 0.9875,
+      "rule_set_f1": 0.094
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.0727,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8225,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0853
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.0612,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8274,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0909
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.0554,
+      "exact_match": 0.0063,
+      "token_accuracy": 0.8628,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.1237
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.0527,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8295,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.0812
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.0542,
+      "exact_match": 0.0,
+      "token_accuracy": 0.863,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.1142
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.0605,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8574,
+      "parse_ok_rate": 0.9938,
+      "rule_set_f1": 0.0771
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.0522,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8364,
+      "parse_ok_rate": 1.0,
+      "rule_set_f1": 0.1397
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.0373,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8137,
+      "parse_ok_rate": 0.8812,
+      "rule_set_f1": 0.0898
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.0379,
+      "exact_match": 0.0,
+      "token_accuracy": 0.8,
+      "parse_ok_rate": 0.9938,
+      "rule_set_f1": 0.0961
+    }
+  ],
+  "best": {
+    "exact_match": 0.0,
+    "token_accuracy": 0.8364,
+    "parse_ok_rate": 1.0,
+    "rule_set_f1": 0.1397
+  }
+}

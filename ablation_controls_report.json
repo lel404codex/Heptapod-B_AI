@@ -1,0 +1,31 @@
+{
+  "n_images": 80,
+  "baseline_original_images": {
+    "n_images": 80,
+    "arc_count_accuracy": 0.863,
+    "matched_fraction": 0.991,
+    "per_slot_accuracy": 0.931,
+    "full_word_accuracy": 0.785
+  },
+  "word_ablated_no_glyphs": {
+    "n_images": 80,
+    "arc_count_accuracy": 0.025,
+    "matched_fraction": 0.03,
+    "per_slot_accuracy": 0.393,
+    "full_word_accuracy": 0.0
+  },
+  "code_swap_follows_new_codes": {
+    "n_images": 80,
+    "arc_count_accuracy": 0.863,
+    "matched_fraction": 0.991,
+    "per_slot_accuracy": 0.83,
+    "full_word_accuracy": 0.562
+  },
+  "code_swap_matches_old_codes": {
+    "n_images": 80,
+    "arc_count_accuracy": 0.863,
+    "matched_fraction": 0.991,
+    "per_slot_accuracy": 0.382,
+    "full_word_accuracy": 0.0
+  }
+}
