@@ -496,6 +496,30 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
 - Pending: refresh the web-app SigLIP rule encoder / index / thresholds on the
   new 5000-image corpus (currently still the 1000-image checkpoint).
 
+### Done — P2b: spatially-pooled slot CNN v2 (big jump)
+- Diagnosis: v1 ended in `AdaptiveAvgPool2d(1)` — it collapsed the 32×96
+  strip to a single 64-d vector, throwing away **which** of the 4 slot positions
+  held which mark. Replaced with `AdaptiveAvgPool2d((4, 12))` + Linear(64×4×12 → 12)
+  (`slot_probe.py`, v1 backed up as `models/slot_cnn_v1.pt`).
+- 60 epochs on the 5000-image corpus (DirectML, 14,204 strips): **oracle-lane
+  per-slot 99.3% / full-word 97.9%** (v1 at 120 epochs: 93.8% / 81.0%).
+- `per_arc_reader.py` on 300 val images (no oracle geometry):
+  - no TTA: arc-count 86.0%, matched 98.8%, per-slot 96.6%, full-word 90.8%,
+    image word P 0.867 / R 0.896.
+  - with shift TTA (default): **per-slot 96.9%, full-word 91.7%, word P 0.876 /
+    R 0.905** (v1: 93.1 / 78.6 / 0.762 / 0.789).
+  - Remaining error is now mostly **arc detection** (86% count acc; 905 detected
+    vs 865 true) and missed arcs, not slot reading.
+- Ablation controls (`ablation_controls.py`, 80 val images):
+  | condition | per-slot | full-word | note |
+  |---|---|---|---|
+  | baseline | 96.4% | 91.4% | |
+  | word-ablated (no glyphs) | 53.6% | **14.3%** | matched fraction 3% → no arcs found |
+  | code-swap: follows NEW codes | 96.4% | **89.3%** | reader tracks swapped marks |
+  | code-swap: matches OLD codes | 36.4% | **0.4%** | not memorising priors |
+  → reader genuinely reads the marks. Web box (`words_decode`) now reads
+  `river give small voice` at 99.9–100%.
+
 ### Done — web box: per-arc word reader wired (`model_runtime.words_decode`)
 - `words_decode(pil)` = lane-cluster glyph detection + slot CNN (TTA over ±1-bin
   shifts) → words with confidence; exposed in `/api/job` (translate, generic

@@ -5,8 +5,8 @@
   "detected_arcs": 905,
   "matched_arcs": 855,
   "matched_fraction": 0.988,
-  "per_slot_accuracy_on_detected": 0.931,
-  "full_word_accuracy_on_detected": 0.786,
-  "image_word_precision": 0.762,
-  "image_word_recall": 0.789
+  "per_slot_accuracy_on_detected": 0.969,
+  "full_word_accuracy_on_detected": 0.917,
+  "image_word_precision": 0.876,
+  "image_word_recall": 0.905
 }

@@ -107,7 +107,7 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
 | `word_glyphs.py` | **Synthetic word lexicon**: 49 concept words → 4-slot ternary glyph (dot / radial tick / tangential bar, 81 codes, greedy max-distance codebook) drawn in a reserved inner lane at 0.775R |
 | `vision_encoder.py` | Shared encoder config: SigLIP base/16 @384 (16-px patches, 768-d) — replaced CLIP ViT-B/32 @224 |
 | `word_probe.py` / `slot_probe.py` | Lexicon experiments: pooled-embedding word probe vs oracle-lane CNN on polar strips |
-| `per_arc_reader.py` | Per-arc word reader: lane-cluster glyph detection (no oracle) + slot CNN → word codes (word P 0.76 / R 0.79 on 5k corpus) |
+| `per_arc_reader.py` | Per-arc word reader: lane-cluster glyph detection (no oracle) + slot CNN → word codes (word P 0.88 / R 0.91 on 5k corpus) |
 | `ablation_controls.py` | Controls: word-ablated renders (no glyphs → 0%) and code-swap renders (follows new codes) |
 | `finetune_words.py` | Phase 4: fine-tune SigLIP encoder on the 49-word lexicon task (20 ep: micro-F1 0.568, exact 13.1% — overfitting 640 images; `--resume` continues training) |
 | `GLYPH_LEXICON_RESEARCH.md` | Literature scan for synthetic glyph lexicons (41 sources) + actionable recommendations |
@@ -164,9 +164,10 @@ Requires Python 3.12 with `numpy`, `pillow`, `scipy`, `torch` (2.4.1 + `torch-di
   token-acc 0.836, exact 0.0, rule F1 0.140 — plateau; bigger pretrained VLM decoder / more data needed next.
 - Phase 4 lexicon (P0–P2): `word_glyphs.py` 49 words × 4 ternary marks (dot / radial tick / tangential bar)
   in a reserved lane at 0.775R; 5000-image corpus; per-arc reader (`per_arc_reader.py`) detects glyph clusters
-  from the lane and reads them with a slot CNN: **per-slot 93.8% / full-word 81.0% (oracle lane), word
-  precision 0.762 / recall 0.789 end-to-end**; controls confirm glyph reading (word-ablated 0%, code-swap
-  follows new codes). Next: refresh web encoder + push to ~97.5% per-slot (10k data / bigger CNN).
+  from the lane and reads them with a **spatially-pooled slot CNN (v2)**: **per-slot 96.9% / full-word 91.7%
+  end-to-end (no oracle), oracle-lane 99.3% / 97.9%; word precision 0.876 / recall 0.905**; controls confirm
+  glyph reading (word-ablated detection 3%, code-swap follows new codes 89.3% vs old 0.4%). Next: refresh the
+  web encoder on the 5k corpus + scale to 10k for the last ~3%.
 - Web box wired to the models (`model_runtime.py`): Translate can run on the local t5 compiler (auto/`t5`/`llm`
   engine toggle), and every Translate/Analyze result shows the fine-tuned CLIP readback (active rules + nearest
   dataset phrases). Verified: `river give small voice` → readback R11 99.5%; canonical images → 97–98% phrase match.

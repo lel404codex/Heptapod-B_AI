@@ -2,8 +2,8 @@
   "n_train_strips": 11360,
   "n_val_strips": 2844,
   "n_images": 5000,
-  "per_slot_accuracy": 0.938,
-  "full_word_accuracy": 0.8105,
+  "per_slot_accuracy": 0.9931,
+  "full_word_accuracy": 0.9786,
   "epochs": 60,
   "device": "DirectML:1 (AMD Radeon RX 7900 XT\u0000)",
   "geometry": {

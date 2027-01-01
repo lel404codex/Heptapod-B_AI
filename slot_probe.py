@@ -105,16 +105,17 @@ def build_samples(recs):
 class SlotCNN(nn.Module):
     def __init__(self):
         super().__init__()
-        self.net = nn.Sequential(
+        # v2: spatially pooled 4x12 grid keeps slot positions (v1 collapsed to 1x1).
+        self.features = nn.Sequential(
             nn.Conv2d(1, 24, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(24, 48, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(48, 64, 3, padding=1), nn.ReLU(),
-            nn.AdaptiveAvgPool2d(1), nn.Flatten(),
-            nn.Linear(64, 4 * 3),
+            nn.AdaptiveAvgPool2d((4, 12)),
         )
+        self.head = nn.Sequential(nn.Flatten(), nn.Linear(64 * 4 * 12, 4 * 3))
 
     def forward(self, x):
-        return self.net(x).view(-1, 4, 3)
+        return self.head(self.features(x)).view(-1, 4, 3)
 
 
 def main():

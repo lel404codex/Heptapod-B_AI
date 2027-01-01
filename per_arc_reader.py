@@ -115,10 +115,25 @@ def ang_dist(a, b):
     return abs(d)
 
 
+def predict_codes(model, strips, tta=True):
+    """argmax slot codes for a batch of strips; TTA averages logits over +-1-bin shifts."""
+    xb = torch.tensor(strips)[:, None]
+    with torch.no_grad():
+        logits = model(xb)
+        if tta:
+            for sh in (-1, 1):
+                logits = logits + model(torch.roll(xb, shifts=sh, dims=3))
+            for sr in (-1, 1):
+                logits = logits + model(torch.roll(xb, shifts=sr, dims=2))
+            logits = logits / 5.0
+    return logits.argmax(-1).numpy()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-images", type=int, default=5000)
     ap.add_argument("--eval-images", type=int, default=300)
+    ap.add_argument("--no-tta", action="store_true", help="disable shift-averaged TTA")
     args = ap.parse_args()
     recs = [json.loads(l) for l in open(DATASET, encoding="utf-8")]
     synth = [r for r in recs if r["source"] == "synthetic"][:args.max_images]
@@ -161,8 +176,7 @@ def main():
         if matched:
             items = list(matched.items())
             strips = np.stack([lane_strip(inv, cx, cy, R, centers[k]) for _ti, k in items])
-            with torch.no_grad():
-                preds = model(torch.tensor(strips)[:, None]).argmax(-1).numpy()   # (M,4)
+            preds = predict_codes(model, strips, tta=not args.no_tta)   # (M,4)
             for (ti, k), pred_code in zip(items, preds):
                 true_code = np.array(word_code(concepts[ti]["root_word"]))
                 slots_tot += 4
