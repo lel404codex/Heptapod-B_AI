@@ -122,6 +122,12 @@
   #llm-decode .ld-rules { margin-bottom: 4px; line-height: 2; }
   #llm-decode .ld-seen { color: #54696b; font-style: italic; line-height: 1.5; margin-bottom: 3px; }
   #llm-decode .ld-meta { color: #7d3535; }
+  /* ---------- word reader (per-arc slot CNN) ---------- */
+  #word-read { flex: none; padding: 10px 16px; border-top: 1px solid rgba(35,58,60,.25); font-family: Consolas, monospace; font-size: 11px; color: #2c3f41; }
+  #word-read:empty { display: none; }
+  #word-read .wr-title { letter-spacing: .15em; font-size: 11px; color: #54696b; margin-bottom: 4px; }
+  #word-read .wr-words { line-height: 2; }
+  #word-read .wr-meta { color: #54696b; font-style: italic; }
   #candidates li {
     opacity: 0; transform: translateX(12px);
     transition: opacity .45s ease, transform .45s ease;
@@ -199,6 +205,7 @@
       <div id="no-match"></div>
       <div id="llm-decode"></div>
       <div id="readback"></div>
+      <div id="word-read"></div>
       <div id="blueprint"></div>
     </aside>
   </main>
@@ -301,6 +308,7 @@ function limpiarTablero() {
   $("#blueprint").innerHTML = "";
   $("#readback").innerHTML = "";
   $("#llm-decode").innerHTML = "";
+  $("#word-read").innerHTML = "";
   $("#final-phrase").classList.remove("visible");
   $("#final-phrase").textContent = "";
   for (const id of ["m2", "m3", "m4"]) document.getElementById(id).classList.remove("visible");
@@ -496,6 +504,39 @@ function mostrarLLM(ld) {
     box.appendChild(m);
   }
 }
+function mostrarWords(wr) {
+  const box = $("#word-read");
+  box.innerHTML = "";
+  if (!wr) return;
+  const title = document.createElement("div");
+  title.className = "wr-title";
+  title.textContent = "WORD READER · per-arc slot CNN";
+  box.appendChild(title);
+  if (wr.error) {
+    const e = document.createElement("div");
+    e.className = "wr-meta";
+    e.textContent = "reader error: " + wr.error;
+    box.appendChild(e);
+    return;
+  }
+  const words = wr.words || [];
+  if (!words.length) {
+    const d = document.createElement("div");
+    d.className = "wr-meta";
+    d.textContent = "no word glyph clusters detected";
+    box.appendChild(d);
+    return;
+  }
+  const row = document.createElement("div");
+  row.className = "wr-words";
+  words.forEach(w => {
+    const c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = String(w.word).toUpperCase() + " " + Math.round((w.confidence || 0) * 100) + "%";
+    row.appendChild(c);
+  });
+  box.appendChild(row);
+}
 function fraseFinal(txt) {
   const el = $("#final-phrase");
   el.textContent = "“" + txt + "”";
@@ -557,6 +598,7 @@ async function translate(text) {
         mostrarCandidatos(j.candidates || []);
         mostrarReadback(j.readback);
         mostrarLLM(j.llm);
+        mostrarWords(j.words);
         fraseFinal(text);
         state("translation complete", 100);
         log("translation complete — engine: " + (j.engine || "?") + ", model readback:");
@@ -602,6 +644,7 @@ async function analyze(payload, urlImagen) {
     mostrarCandidatos(j.candidates || []);
     mostrarReadback(j.model);
     mostrarLLM(j.llm);
+    mostrarWords(j.words);
     if (j.model && j.model.active && j.model.active.length) {
       log("model readback: " + j.model.active.map(r => "R" + r.id + " (" + Math.round(r.prob * 100) + "%)").join(" "));
     }

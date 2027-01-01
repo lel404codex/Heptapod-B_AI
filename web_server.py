@@ -288,7 +288,13 @@ def _translate_job(job_id, text, tone, engine="auto"):
                 blueprint = hr.compile_phrase_with_ai(text)
                 used_engine = "qwen2.5:14b LLM"
             upd(blueprint=blueprint, engine=used_engine, status="rendering")
-            img = hr.render_from_blueprint(blueprint, text, tone=tone)
+            render_seed = int.from_bytes(os.urandom(4), "little")
+            img = hr.render_from_blueprint(blueprint, text, tone=tone,
+                                           variation_seed=render_seed)
+            # 1024 twin for the word reader (slot CNN was trained on 1024 renders;
+            # at 3300 the brush jitter makes the word marks subtly different).
+            words_img = hr.render_from_blueprint(blueprint, text, size=1024, tone=tone,
+                                                 variation_seed=render_seed)
         nombre = f"web_{job_id}.png"
         img.save(os.path.join(CARPETA_SALIDA, nombre))
         upd(status="analyzing")
@@ -315,6 +321,14 @@ def _translate_job(job_id, text, tone, engine="auto"):
                 readback = mr.vision_analyze(img, include_neighbors=False)
             except Exception as e:  # noqa: BLE001 - readback is best effort
                 readback = {"error": f"{type(e).__name__}: {e}"}
+        # Per-arc word reader (slot CNN): reads the synthetic word glyphs from
+        # the generic render only (canonical templates have no word-glyph lane).
+        words = None
+        if template is None:
+            try:
+                words = mr.words_decode(words_img)
+            except Exception as e:  # noqa: BLE001 - reader is best effort
+                words = {"error": f"{type(e).__name__}: {e}"}
         # LLM decoder (qwen3.5:9b): the app's main decoder reads the logogram,
         # grounded with the calibrated measurements above.
         llm = None
@@ -329,7 +343,7 @@ def _translate_job(job_id, text, tone, engine="auto"):
         except Exception as e:  # noqa: BLE001 - decoder is best effort
             llm = {"error": f"{type(e).__name__}: {e}"}
         upd(status="done", image=f"/img/{nombre}", features=points, center=center,
-            candidates=candidates, readback=readback, llm=llm)
+            candidates=candidates, readback=readback, llm=llm, words=words)
     except Exception as e:  # noqa: BLE001 - se muestra en la UI
         upd(status="error", error=f"{type(e).__name__}: {e}")
 
@@ -437,6 +451,14 @@ class Handler(BaseHTTPRequestHandler):
                     model_read["rules_ood"] = True
             except Exception as e:  # noqa: BLE001 - readback is best effort
                 model_read = {"error": f"{type(e).__name__}: {e}"}
+            # Per-arc word reader: only for non-library images (canonical images
+            # have no synthetic word-glyph lane -> would give spurious clusters).
+            words = None
+            try:
+                if not (ranking and ranking[0]["score"] >= 70):
+                    words = mr.words_decode(img)
+            except Exception as e:  # noqa: BLE001 - reader is best effort
+                words = {"error": f"{type(e).__name__}: {e}"}
             # LLM decoder (qwen3.5:9b) — main decoder for image analysis.
             llm = None
             try:
@@ -451,6 +473,7 @@ class Handler(BaseHTTPRequestHandler):
                 "ranking": ranking,
                 "model": model_read,
                 "llm": llm,
+                "words": words,
             })
         return self._json({"error": "not found"}, 404)
 

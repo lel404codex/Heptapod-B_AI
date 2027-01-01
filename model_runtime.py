@@ -186,6 +186,67 @@ def vision_analyze(pil_img, include_neighbors=True):
     return {"rules": rules, "active": active, "neighbors": neighbors}
 
 
+# ---------------------------------------------------------------- per-arc word reader (slot CNN)
+_WORD_READER = None
+SLOT_CKPT = os.path.join(BASE_DIR, "models", "slot_cnn.pt")
+_WORD_REV = None
+
+
+def get_word_reader():
+    """Lazy-load the slot CNN trained by slot_probe.py (models/slot_cnn.pt)."""
+    global _WORD_READER
+    with _lock:
+        if _WORD_READER is None:
+            import torch
+            import slot_probe as sp
+            ck = torch.load(SLOT_CKPT, map_location="cpu", weights_only=False)
+            model = sp.SlotCNN()
+            model.load_state_dict(ck["state_dict"])
+            model.eval()
+            _WORD_READER = model
+        return _WORD_READER
+
+
+def words_decode(pil_img, tta=True):
+    """Per-arc word reader: detect glyph clusters geometry-side in the word lane
+    (0.72-0.82R) and read each concept's 4 ternary slots with the slot CNN.
+
+    Returns {"n_arcs", "words": [{word, confidence, angle_deg, code}]} (or error).
+    """
+    import torch
+    import per_arc_reader as par
+    from extract_canonicals import fit_center_1024
+    from word_glyphs import LEXICON, word_code
+    global _WORD_REV
+    img = pil_img.convert("L").resize((1024, 1024))
+    inv = 1.0 - np.asarray(img, dtype=np.float32) / 255.0
+    cx, cy, R = fit_center_1024(inv > 0.5)
+    centers = par.detect_glyph_centers(inv, cx, cy, R)
+    if not centers:
+        return {"n_arcs": 0, "words": []}
+    strips = np.stack([par.lane_strip(inv, cx, cy, R, c) for c in centers])
+    model = get_word_reader()
+    with torch.no_grad():
+        xb = torch.tensor(strips)[:, None]
+        logits = model(xb)                        # (N,4,3)
+        if tta:                                   # average logits over small angular/radial shifts
+            for sh in (-1, 1):
+                logits = logits + model(torch.roll(xb, shifts=sh, dims=3))
+            for sr in (-1, 1):
+                logits = logits + model(torch.roll(xb, shifts=sr, dims=2))
+            logits = logits / 5.0
+        probs = torch.softmax(logits, -1).numpy()
+    if _WORD_REV is None:
+        _WORD_REV = {tuple(word_code(w)): w for w in LEXICON}
+    words = []
+    for i, c in enumerate(centers):
+        code = tuple(int(x) for x in probs[i].argmax(-1))
+        conf = float(np.mean([probs[i][k, code[k]] for k in range(4)]))
+        words.append({"word": _WORD_REV.get(code, "?"), "confidence": round(conf, 3),
+                      "angle_deg": round(float(np.degrees(c)) % 360, 1), "code": list(code)})
+    return {"n_arcs": len(centers), "words": words}
+
+
 # ---------------------------------------------------------------- LLM decoder (qwen3.5:9b)
 _codex_brief_cache = None
 

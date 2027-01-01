@@ -30,8 +30,9 @@ python web_server.py 8765          # → http://127.0.0.1:8765
   feature points + polar-IoU library ranking + **LLM DECODER** panel
   (`qwen3.5:9b` reads the logogram together with the calibrated measurements:
   phrase, rules, literal description, confidence) + MODEL READBACK from the
-  fine-tuned CLIP encoder. The LLM decoder also appears after each Translate
-  as a readback of the rendered logogram.
+  fine-tuned CLIP encoder + **WORD READER** panel (per-arc slot CNN reads the
+  synthetic word glyphs of generic renders; hidden for library images).
+  The LLM decoder also appears after each Translate as a readback of the rendered logogram.
 - Known canonical phrases render through their extracted polar template
   (IoU ~86–88% vs source JPEGs); novel phrases compile via t5-small (or the LLM).
 

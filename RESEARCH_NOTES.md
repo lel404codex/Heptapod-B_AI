@@ -495,6 +495,21 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
   → the reader genuinely reads the word glyphs.
 - Pending: refresh the web-app SigLIP rule encoder / index / thresholds on the
   new 5000-image corpus (currently still the 1000-image checkpoint).
+
+### Done — web box: per-arc word reader wired (`model_runtime.words_decode`)
+- `words_decode(pil)` = lane-cluster glyph detection + slot CNN (TTA over ±1-bin
+  shifts) → words with confidence; exposed in `/api/job` (translate, generic
+  renders) and `/api/analyze` (non-library images) as `words`; new sidebar
+  panel "WORD READER · per-arc slot CNN" shows decoded words.
+- **Finding:** the word marks drawn at 3300 px are subtly different from 1024 px
+  renders (scale-dependent brush jitter/dense-step caps in draw_brush_stroke),
+  so the slot CNN (trained on 1024 corpus) misread the 3300 render
+  (`river give small voice` → give/arrive/question). Fix: the server renders a
+  1024 twin of the same blueprint+seed for the word reader only → verify
+  decoded `give 99.5% · voice 90% · river 92%`.
+- Library images skip the word reader (no synthetic glyph lane → would give
+  spurious clusters); `/api/analyze` upload of synth_000 → `human 98%` matches
+  ground truth. `test_web.py` passes.
 - Also tried slot_probe v2 (ink-centroid strip alignment, 32×96 strip, wider CNN,
   120 epochs): per-slot 82.8% / full-word 52.5% — no better than the 24×72 run
   (86.1% / 57.6% at 150 epochs); the tiny lane CNN plateaus ~85% per slot.
