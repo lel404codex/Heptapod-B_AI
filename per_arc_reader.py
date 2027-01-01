@@ -1,11 +1,13 @@
-"""P1: per-arc word reader — geometry-based arc detection + slot CNN.
+"""P1: per-arc word reader — lattice glyph detection + slot CNN.
 
 Pipeline (no oracle geometry used for detection):
     image -> fit centre/radius (fit_center_1024)
-          -> polar ring band (0.955R-1.035R) -> angular ink signal
-          -> arcs = runs of ink split by gaps (bridging tiny gaps, dropping specks)
-          -> for each arc: polar lane strip (0.72R-0.845R, +-0.36 rad) around the
-             detected arc centre -> SlotCNN -> 4 ternary slots -> word code -> word
+          -> word-lane slot blobs (polar band 0.725R-0.815R, thresholded runs)
+          -> glyph centres = 4-slot lattice matches (fixed pitch 0.17 rad) with
+             NMS + least-squares centre refinement; single rule-ink blobs are
+             rejected, adjacent glyphs merged into one blob chain are split
+          -> for each glyph: polar lane strip (0.72R-0.845R, +-0.36 rad) around
+             the detected centre -> SlotCNN -> 4 ternary slots -> word code -> word
 
 Evaluated on the same seed-7 160-image val split as slot_probe.py.
 Writes per_arc_reader_report.json.
@@ -36,8 +38,11 @@ REPORT = os.path.join(BASE_DIR, "per_arc_reader_report.json")
 SIZE = 1024
 N_BINS = 720
 SLOT_MIN_RAD = 0.020   # slot blob minimum angular width (specks dropped)
-GROUP_MAX_GAP = 0.28   # consecutive slots closer than this belong to one concept
-SLOT_PITCH = 0.17      # expected pitch between the 4 slots of a concept (rad)
+SLOT_MAX_RAD = 0.26    # wider runs are rule ink crossing/traversing the lane
+SLOT_PITCH = 0.17      # fixed pitch between the 4 slots of a concept (rad)
+SLOT_OFFSETS = (-0.255, -0.085, 0.085, 0.255)  # (-1.5, -0.5, 0.5, 1.5) * pitch
+LATTICE_TOL = 0.045    # per-slot angular tolerance for the lattice match
+NMS_RAD = 0.30         # distinct true glyph centres are >= ~0.65 rad apart
 
 
 def _circ_runs(col):
@@ -63,14 +68,13 @@ def _circ_runs(col):
     return runs
 
 
-def detect_glyph_centers(inv, cx, cy, R):
-    """Detect concept glyph clusters from slot blobs in the word lane (0.72-0.82R).
+def _circ_dist(a, b):
+    d = (a - b + math.pi) % (2.0 * math.pi) - math.pi
+    return abs(d)
 
-    Returns list of glyph centre angles (radians, sorted clockwise).
-    The lane is reserved (rule features stay >=0.82R), so ink in the band comes
-    only from word marks: each concept contributes 4 blobs at 0.17 rad pitch;
-    inter-concept gaps are >= ~0.39 rad, so grouping by gap < 0.28 rad is clean.
-    """
+
+def slot_candidates(inv, cx, cy, R):
+    """Slot blobs in the word lane (0.725-0.815R): list of (angle, width) rad."""
     bin_rad = 2.0 * math.pi / N_BINS
     angs = np.linspace(0.0, 2.0 * math.pi, N_BINS, endpoint=False)
     rs = np.linspace(0.725 * R, 0.815 * R, 8)
@@ -79,27 +83,71 @@ def detect_glyph_centers(inv, cx, cy, R):
     vals = map_coordinates(inv, [ys, xs], order=1, mode="constant", cval=0.0)
     col = (vals > 0.45).any(axis=0)
     runs = [(c * bin_rad % (2.0 * math.pi), ln * bin_rad) for c, ln in _circ_runs(col)]
-    slots = sorted([(a, w) for a, w in runs if w >= SLOT_MIN_RAD], key=lambda t: t[0])
+    return sorted([(a, w) for a, w in runs if SLOT_MIN_RAD <= w <= SLOT_MAX_RAD],
+                  key=lambda t: t[0])
+
+
+def detect_glyph_centers(inv, cx, cy, R):
+    """Detect concept glyphs as 4-slot lattices in the word lane (0.72-0.82R).
+
+    Each word glyph is 4 marks at fixed offsets (pitch 0.17 rad, offsets
+    -0.255/-0.085/+0.085/+0.255). Rule-feature ink occasionally dips into the
+    lane edge (0.79-0.82R) as isolated blobs; gap-threshold clustering turned
+    those into spurious glyphs and merged neighbouring glyphs. Instead we
+    score candidate centres against the 4-slot comb: a centre is accepted when
+    all 4 offsets land on slot blobs within LATTICE_TOL; a 3-of-4 candidate is
+    added only if well separated from accepted glyphs (one missed mark).
+    Returns list of glyph centre angles (radians, sorted clockwise).
+    """
+    slots = slot_candidates(inv, cx, cy, R)
     if not slots:
         return []
-    # rotate the slot list so that the largest gap is at the boundary
-    gaps = [((slots[(i + 1) % len(slots)][0] - slots[i][0]) % (2.0 * math.pi)) for i in range(len(slots))]
-    k = int(np.argmax(gaps))  # start after the largest gap
-    slots = slots[k + 1:] + slots[:k + 1]
-    # group consecutive slots whose gap < GROUP_MAX_GAP
-    groups = [[slots[0]]]
-    for i in range(1, len(slots)):
-        if ((slots[i][0] - slots[i - 1][0]) % (2.0 * math.pi)) < GROUP_MAX_GAP:
-            groups[-1].append(slots[i])
-        else:
-            groups.append([slots[i]])
-    centers = []
-    for g in groups:
-        # unwrap angles around the group's mean to average cleanly
-        a0 = g[0][0]
-        us = [a0 + ((a - a0) % (2.0 * math.pi)) for a, _w in g]
-        centers.append((sum(us) / len(us)) % (2.0 * math.pi))
-    return centers
+    angs = np.array([a for a, _w in slots])
+
+    def _fit(c):
+        """matched count, deviation, residuals, matched slot indices, min gap."""
+        matched, dev, res, idxs, miss = 0, 0.0, [], [], 99.0
+        for off in SLOT_OFFSETS:
+            target = (c + off) % (2.0 * math.pi)
+            ds = [((target - a + math.pi) % (2.0 * math.pi)) - math.pi for a in angs]
+            j = int(np.argmin(np.abs(ds)))
+            if abs(ds[j]) <= LATTICE_TOL:
+                matched += 1
+                dev += abs(ds[j])
+                res.append(-ds[j])   # shift to apply to c to align this slot
+                idxs.append(j)
+            else:
+                miss = min(miss, abs(ds[j]))
+        return matched, dev, res, idxs, miss
+
+    scored = []  # (n_matched, -dev, centre, miss, slot indices)
+    for a in angs:
+        for off in SLOT_OFFSETS:
+            c = (a - off) % (2.0 * math.pi)
+            matched, dev, _res, idxs, miss = _fit(c)
+            if matched >= 3:
+                scored.append((matched, -dev, c, miss, frozenset(idxs)))
+
+    # greedy selection: 4-of-4 lattices first, then 3-of-4 recovery
+    scored.sort(key=lambda t: (-t[0], -t[1]))
+    picked = []
+    used = []
+    claimed = set()   # slot blobs already explained by an accepted glyph
+    for matched, negdev, c, miss, idxs in scored:
+        if any(_circ_dist(c, p) < NMS_RAD for p in used):
+            continue
+        used.append(c)
+        if matched == 3:
+            # one missed mark: only if the missing position is genuinely empty
+            # AND none of the matched blobs already belong to an accepted glyph
+            if negdev < -0.05 or miss < 0.07 or (idxs & claimed):
+                continue
+        claimed.update(idxs)
+        m, _d, res, _ix, _miss = _fit(c)
+        if res:
+            c = (c + sum(res) / len(res)) % (2.0 * math.pi)
+        picked.append(c)
+    return sorted(c % (2.0 * math.pi) for c in picked)
 
 
 def lane_strip(inv, cx, cy, R, theta_c):

@@ -301,11 +301,13 @@ def llm_decode(pil_img, measurements="", timeout=600):
             "image (trust them as the primary evidence; use the image to double-check):\n"
             + str(measurements) + "\n\n") if measurements else "")
         + "Decode the attached logogram. Reply ONLY with JSON: "
-        '{"rules": [rule ids, integers 1-25], "phrase": "English phrase or empty string", '
+        '{"rules": [rule ids, integers 1-25], "words": [strings], "phrase": "English phrase or empty string", '
         '"seen": "one literal sentence describing ink features you see", "confidence": 0-100}.\n'
         "Grounding rules, follow exactly:\n"
         "- If a line 'RULES ABOVE CALIBRATED THRESHOLD:' lists ids, set rules to exactly those ids. "
         "If it says none, or a line 'RULES: not available' is present, set rules to [].\n"
+        "- If a line 'WORD READER' is present, set words to exactly those quoted words in the order given. "
+        "If it is absent, set words to [].\n"
         "- If a line 'LIBRARY PHRASE CANDIDATES' is present, set phrase to the FIRST candidate phrase. "
         "If it is absent, set phrase to an empty string (a novel logogram's words are not recoverable from ink).\n"
         "- 'seen' must describe the ink features literally; do not invent rule features that are not visible."
@@ -339,9 +341,15 @@ def llm_decode(pil_img, measurements="", timeout=600):
                 rules.append(xi)
         except (TypeError, ValueError):
             pass
+    words_out = []
+    for w in out.get("words", []) or []:
+        ws = str(w).strip().lower()
+        if ws and ws not in words_out:
+            words_out.append(ws)
     return {
         "model": VLM_MODEL,
         "rules": rules,
+        "words": words_out,
         "phrase": str(out.get("phrase", "")).strip(),
         "seen": str(out.get("seen", "")).strip(),
         "confidence": out.get("confidence", None),
@@ -349,11 +357,12 @@ def llm_decode(pil_img, measurements="", timeout=600):
     }
 
 
-def measurements_from_readback(rb, polar=None):
+def measurements_from_readback(rb, polar=None, words=None):
     """Text block (evidence) handed to the LLM decoder from encoder + polar data.
 
     Explicit labelled lines so the decoder follows them deterministically:
       RULE PROBABILITIES / RULES ABOVE CALIBRATED THRESHOLD -> `rules`
+      WORD READER (per-arc slot CNN word glyphs)            -> `words`
       LIBRARY PHRASE CANDIDATES (best first)                -> `phrase`
     """
     parts = []
@@ -372,6 +381,14 @@ def measurements_from_readback(rb, polar=None):
                              + ", ".join(f"R{r['id']}" for r in active))
             else:
                 parts.append("RULES ABOVE CALIBRATED THRESHOLD: none -> set rules to [].")
+    word_list = []
+    if isinstance(words, dict):
+        word_list = [w for w in (words.get("words") or []) if isinstance(w, dict) and w.get("word")]
+    if word_list:
+        parts.append("WORD READER (per-arc slot CNN on the synthetic word-glyph lane, "
+                     "clockwise order from 0 deg, not sentence order): "
+                     + ", ".join(f"'{w['word']}' ({int(round(float(w.get('confidence', 0)) * 100))}%)"
+                                 for w in word_list))
     cands = []
     if polar:
         cands = [(p["phrase"], p["score"]) for p in polar[:4]]

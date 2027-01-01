@@ -520,6 +520,38 @@ Same 640/160 split over the 800 cached CLIP embeddings, three decoders:
   → reader genuinely reads the marks. Web box (`words_decode`) now reads
   `river give small voice` at 99.9–100%.
 
+### Done — P2c: lattice glyph detection + exact drawn centres
+- **Root cause of the remaining errors:** the renderer draws each word glyph at
+  the midpoint of its *draw range* after border-plan insets. Border *types*
+  come from the phrase seed, but gap/overlap *magnitudes* are drawn from the
+  **render-seed RNG** (`draw_base_ring` line ~572 uses `rng`, not
+  `rng_estructura`), so the real glyph centres depend on `variation_seed`.
+  `slot_probe.glyph_centers` only replayed the phrase seed → off by up to
+  ~9° (0.15 rad) on some images; adjacent glyphs sometimes merged
+  (`river`/`remember` 42° apart instead of 57° → 8-slot chain).
+- Fix 1 — `slot_probe.glyph_centers` replays the exact render-seed draws
+  (amps, phases, phase_mod, global_pressure, then per-border gap/overlap
+  magnitudes) using `rec["seed"]` → matches renderer spy centres exactly
+  (298.2 / 47.5 / 115.7 / 177.8 / 220.1° on synth_2024).
+- Fix 2 — `per_arc_reader.detect_glyph_centers` replaced gap-threshold grouping
+  with a **4-slot lattice detector**: candidate centres = slot ∓ each expected
+  offset (±0.255, ±0.085 rad); score = how many offsets land on a slot blob
+  within 0.045 rad; greedy best-fit + NMS (0.30 rad) + least-squares centre
+  refinement. Rule-ink blobs can't form a 4-lattice → rejected; merged 8-slot
+  chains split into two glyphs; 3-of-4 recovery only when the missing position
+  is genuinely empty (>0.07 rad) and its blobs aren't claimed by an accepted
+  4-of-4 glyph.
+- `per_arc_reader.py` on 300 val images: **arc-count accuracy 85% → 97.0%**
+  (858 detected vs 865 true), matched arcs 99.0%, **per-slot 97.5%, full-word
+  92.9%, image word precision 0.922 / recall 0.916** — target met with the
+  existing CNN (still trained on nominal centres; retrain on exact centres next).
+- Ablation controls re-run (80 val): baseline 96.3% count / 97.5% slot / 93.1%
+  word; **word-ablated 0.0% everywhere**; code-swap follows new codes 97.1% /
+  90.6% vs old codes 36.1% / 0.4%.
+- LLM decoder now also consumes the word-reader output:
+  `measurements_from_readback(..., words=...)` adds a `WORD READER` line and
+  `llm_decode` returns+grounds a `words` field (echoed in the UI panel).
+
 ### Done — web box: per-arc word reader wired (`model_runtime.words_decode`)
 - `words_decode(pil)` = lane-cluster glyph detection + slot CNN (TTA over ±1-bin
   shifts) → words with confidence; exposed in `/api/job` (translate, generic

@@ -488,6 +488,12 @@ function mostrarLLM(ld) {
     });
     box.appendChild(rdiv);
   }
+  if ((ld.words || []).length) {
+    const wd = document.createElement("div");
+    wd.className = "ld-seen";
+    wd.textContent = "word reader: " + ld.words.join(" · ");
+    box.appendChild(wd);
+  }
   if (ld.seen) {
     const s = document.createElement("div");
     s.className = "ld-seen";

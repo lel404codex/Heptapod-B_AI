@@ -42,8 +42,16 @@ N_R, N_A = 32, 96
 
 def glyph_centers(rec):
     """Exact glyph centre per concept, replicating render_from_blueprint's angle
-    layout INCLUDING the deterministic border-plan insets (rng_estructura) so the
-    strip is centred on the glyph (not on theta_mid)."""
+    layout INCLUDING the border-plan insets.
+
+    Border *types* come from rng_estructura (phrase seed), but gap/overlap
+    *magnitudes* are drawn from the render-seed RNG (draw_base_ring line ~572),
+    so the drawn centres depend on `variation_seed`. The corpus records store it
+    in rec["seed"]; when present we replay the exact render-seed draws (amps,
+    phases, phase_mod, global_pressure, then per-border gap/overlap magnitudes)
+    to get the actual drawn centres. Without `seed` (or with non-neutral tone)
+    this falls back to the phrase-only approximation.
+    """
     import heptapod_renderer as hr
     concepts = rec["blueprint"]["concepts"]
     h = int(hashlib.sha256(rec["phrase"].encode("utf-8")).hexdigest(), 16)
@@ -56,16 +64,29 @@ def glyph_centers(rec):
         dt = (float(c.get("weight", 1)) / total) * 2.0 * math.pi
         starts.append(ang); dts.append(dt); ang += dt
     n_seg = len(concepts)
+    has_seed = rec.get("seed") is not None and rec.get("tone", "neutral") == "neutral"
+    rng_style = None
+    if has_seed:
+        render_seed = hr._seed32(global_seed + int(rec["seed"]) * 1013904223)
+        rng_style = np.random.default_rng(hr._seed32(render_seed))
+        for _k in range(1, 7):          # amps + fases
+            rng_style.uniform(0.0, 1.0)
+            rng_style.uniform(0.0, 2.0 * math.pi)
+        for _ in range(3):              # phase_mod
+            rng_style.uniform(0.0, 2.0 * math.pi)
+        rng_style.uniform(0.85, 1.45)   # global_pressure
     rng = np.random.default_rng(hr._seed32(global_seed + 999331))
     plans = []
     for _i in range(n_seg):
         u = rng.random()
         if u < 0.40:
-            mag = rng.uniform(0.06, 0.30) * (1.5 if rng.random() < 0.12 else 1.0)
+            up = rng_style if rng_style is not None else rng
+            mag = up.uniform(0.06, 0.30) * (1.5 if up.random() < 0.12 else 1.0)
             mag = min(mag, 0.22 * min(dts[_i - 1], dts[_i]))
             plans.append(("gap", mag))
         elif u < 0.65:
-            plans.append(("overlap", rng.uniform(0.02, 0.12)))
+            up = rng_style if rng_style is not None else rng
+            plans.append(("overlap", up.uniform(0.02, 0.12)))
         else:
             plans.append(("meet", 0.0))
     centers = []

@@ -1,12 +1,12 @@
 {
   "n_val_images": 300,
-  "arc_count_accuracy": 0.86,
+  "arc_count_accuracy": 0.97,
   "true_arcs": 865,
-  "detected_arcs": 905,
-  "matched_arcs": 855,
-  "matched_fraction": 0.988,
-  "per_slot_accuracy_on_detected": 0.969,
-  "full_word_accuracy_on_detected": 0.917,
-  "image_word_precision": 0.876,
-  "image_word_recall": 0.905
+  "detected_arcs": 858,
+  "matched_arcs": 856,
+  "matched_fraction": 0.99,
+  "per_slot_accuracy_on_detected": 0.975,
+  "full_word_accuracy_on_detected": 0.929,
+  "image_word_precision": 0.922,
+  "image_word_recall": 0.916
 }

@@ -338,7 +338,7 @@ def _translate_job(job_id, text, tone, engine="auto"):
                         "-> set rules to [].\n"
                         f"LIBRARY PHRASE CANDIDATES (best first): '{template['phrase']}' (100%)")
             else:
-                meas = mr.measurements_from_readback(readback)
+                meas = mr.measurements_from_readback(readback, words=words)
             llm = mr.llm_decode(img, meas)
         except Exception as e:  # noqa: BLE001 - decoder is best effort
             llm = {"error": f"{type(e).__name__}: {e}"}
@@ -462,7 +462,7 @@ class Handler(BaseHTTPRequestHandler):
             # LLM decoder (qwen3.5:9b) — main decoder for image analysis.
             llm = None
             try:
-                meas = mr.measurements_from_readback(model_read, polar=ranking)
+                meas = mr.measurements_from_readback(model_read, polar=ranking, words=words)
                 llm = mr.llm_decode(img, meas)
             except Exception as e:  # noqa: BLE001 - decoder is best effort
                 llm = {"error": f"{type(e).__name__}: {e}"}
